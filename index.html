@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>Huishoudboekje</title>
+<title>Knip</title>
 <style>
 :root{color-scheme:light;
   --bg:#edf1f0;--card:#ffffff;--ink:#14272b;--ink2:#55696e;--line:#d9e1e0;--soft:#f4f7f6;
@@ -324,7 +324,7 @@ button.link:hover{color:var(--ink)}
 <body>
 <div id="lock">
   <div class="lockbox">
-    <h1>Huishoudboekje</h1>
+    <h1>Knip</h1>
     <div class="stack" id="lock-pick">
       <p id="lock-intro">Je cijfers staan versleuteld in een apart gegevensbestand. Open het bestand en vul je wachtwoord in.</p>
       <button class="btn primary" id="btn-last" hidden></button>
@@ -392,8 +392,8 @@ async function sealData(){
   const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},S.key,te.encode(JSON.stringify(S.d))));
   return JSON.stringify({format:'huishoudboekje-versleuteld',v:1,kdf:'PBKDF2-SHA256',iter:S.iter,salt:toB64(S.salt),iv:toB64(iv),data:toB64(ct)})}
 async function openData(text,pw){
-  let env;try{env=JSON.parse(text)}catch{throw new Error('Dit is geen gegevensbestand van het huishoudboekje.')}
-  if(env.format!=='huishoudboekje-versleuteld')throw new Error('Dit is geen gegevensbestand van het huishoudboekje.');
+  let env;try{env=JSON.parse(text)}catch{throw new Error('Dit is geen gegevensbestand van Knip.')}
+  if(env.format!=='huishoudboekje-versleuteld')throw new Error('Dit is geen gegevensbestand van Knip.');
   const salt=fromB64(env.salt),key=await deriveKey(pw,salt,env.iter);
   let plain;try{plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:fromB64(env.iv)},key,fromB64(env.data))}catch{throw new Error('Dit wachtwoord klopt niet.')}
   return {d:JSON.parse(td.decode(plain)),key,salt,iter:env.iter}}
@@ -476,7 +476,7 @@ function showLock(which){for(const id of ['lock-pick','lock-pw','lock-new'])$('#
 async function gotFile(text,name,handle,stamp){S.pendingText=text;S.pendingHandle=handle||null;S.pendingStamp=stamp||null;S.fileName=name;
   $('#lock-file').textContent=name;$('#lock-err').textContent='';$('#pw').value='';showLock('lock-pw');$('#pw').focus();refreshBio()}
 async function pickFile(){
-  if(hasFS){try{const [h]=await showOpenFilePicker({types:[{description:'Huishoudboekje',accept:{'application/json':['.hbk']}}]});
+  if(hasFS){try{const [h]=await showOpenFilePicker({types:[{description:'Knip',accept:{'application/json':['.hbk']}}]});
       await readHandle(h)}catch(e){if(e.name!=='AbortError')$('#file-in').click()}}
   else $('#file-in').click()}
 async function readHandle(h){try{if(h.requestPermission)await h.requestPermission({mode:'readwrite'})}catch{}
@@ -509,8 +509,8 @@ async function bioEnable(pw){
     try{await crypto.subtle.decrypt({name:'AES-GCM',iv:pIv},k2,ct)}catch{throw new Error('Dit wachtwoord klopt niet.')}
     let uidB=await kvGet('bioUser');if(!uidB){uidB=rnd(16);await kvSet('bioUser',uidB)}
     const prfSalt=rnd(32);
-    const cred=await navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{name:'Huishoudboekje',id:location.hostname},
-      user:{id:uidB,name:'Huishoudboekje',displayName:'Huishoudboekje'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
+    const cred=await navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{name:'Knip',id:location.hostname},
+      user:{id:uidB,name:'Knip',displayName:'Knip'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
       authenticatorSelection:{authenticatorAttachment:'platform',residentKey:'preferred',userVerification:'required'},timeout:60000,extensions:{prf:{eval:{first:prfSalt}}}}});
     const ext=cred.getClientExtensionResults().prf,first=ext&&ext.results&&ext.results.first;
     if(!ext||(!ext.enabled&&!first))throw new Error('Deze passkey kan geen sleutel bewaren. Kies een andere plek voor de passkey of werk je browser bij.');
@@ -524,7 +524,7 @@ async function bioEnable(pw){
 async function bioUnlock(){const rec=await kvGet('bio');if(!rec)throw new Error('De vingerafdruk is op dit apparaat niet ingeschakeld.');
   await ensurePending();
   let env;try{env=JSON.parse(S.pendingText)}catch{env=null}
-  if(!env||env.format!=='huishoudboekje-versleuteld')throw new Error('Dit is geen gegevensbestand van het huishoudboekje.');
+  if(!env||env.format!=='huishoudboekje-versleuteld')throw new Error('Dit is geen gegevensbestand van Knip.');
   if(env.salt!==rec.fileSalt||env.iter!==rec.iter)throw new Error('Het wachtwoord van dit bestand is gewijzigd. Ontgrendel met je wachtwoord en schakel de vingerafdruk opnieuw in.');
   let out;try{out=await bioPrf(rec.id,rec.prfSalt)}catch(e){throw new Error(e&&e.name==='NotAllowedError'?'Niet gelukt of geannuleerd. Probeer het opnieuw of gebruik je wachtwoord.':'De vingerafdruk werkt hier niet. Gebruik je wachtwoord.')}
   if(!out)throw new Error('Het apparaat gaf geen sleutel terug. Gebruik je wachtwoord.');
@@ -606,7 +606,7 @@ async function save(){if(!S.d)return;
   catch(e){S.saveState='fout'}
   S.saving=false;paintSave();
   if(S.saveAgain){S.saveAgain=false;if(S.d&&!S.conflict){S.dirty=true;return save()}}}
-async function download(){const text=await sealData();dl(text,S.fileName||'huishoudboekje-gegevens.hbk','application/json');S.dirty=false;S.saveState='Gedownload';paintSave()}
+async function download(){const text=await sealData();dl(text,S.fileName||'knip.hbk','application/json');S.dirty=false;S.saveState='Gedownload';paintSave()}
 function dl(text,name,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 function saveHtml(){const s=S.saveState;
   if(s==='download')return `Niet opgeslagen <button data-a="download">Bestand downloaden</button>`;
@@ -624,7 +624,7 @@ const ICON={overzicht:'<path d="M4 13h6V4H4zm0 7h6v-5H4zm10 0h6v-9h-6zm0-16v5h6V
   cc:'<rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M7 15h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
   instellingen:'<circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'};
 const VIEWS=[['overzicht','Overzicht','Overzicht'],['maand','Maand','Maand'],['jaar','Jaar','Jaar'],['potjes','Potjes','Potjes'],['spaar','Spaarrekeningen','Sparen'],['cc','Creditcard','Kaart'],['instellingen','Instellingen','Meer']];
-function renderNav(){$('#side').innerHTML=`<div class="logo">Huishoudboekje<small>${esc(S.year)}</small></div>`+
+function renderNav(){$('#side').innerHTML=`<div class="logo">Knip<small>${esc(S.year)}</small></div>`+
   VIEWS.map(([v,l,s])=>`<button class="nav" data-a="nav" data-v="${v}" ${S.view===v?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${ICON[v]}</svg><span class="lg">${l}</span><span class="sm">${s}</span></button>`).join('')+
   `<div class="foot"><button data-a="import" data-t="bank">Afschrift importeren</button><span class="savestate" id="save">${saveHtml()}</span><button data-a="lock">Vergrendelen</button></div>`}
 let renderQueued=false;
@@ -857,8 +857,8 @@ function vInst(){const ys=yearsAsc(),next=String(+ys[ys.length-1]+1);
     <label class="field">Nieuw wachtwoord (minimaal 12 tekens)<input type="password" name="a" minlength="12" required autocomplete="new-password"></label>
     <label class="field">Herhaal<input type="password" name="b" required autocomplete="new-password"></label>
     <div class="err" id="pw-msg" role="status"></div><button class="btn primary" type="submit">Wachtwoord wijzigen</button></form></section>
-  ${BIO?`<section class="card"><h2>Vingerafdruk of gezicht</h2>${S.bioOn?`<p>Op dit apparaat open je het boekje met je vingerafdruk of gezicht. Je wachtwoord blijft werken.</p>
-    <button class="btn" data-a="biooff">Uitschakelen op dit apparaat</button>`:`<p>Open het boekje op dit apparaat met je vingerafdruk of gezicht in plaats van je wachtwoord. Je wachtwoord blijft werken. Vul het hier één keer in.</p>
+  ${BIO?`<section class="card"><h2>Vingerafdruk of gezicht</h2>${S.bioOn?`<p>Op dit apparaat open je Knip met je vingerafdruk of gezicht. Je wachtwoord blijft werken.</p>
+    <button class="btn" data-a="biooff">Uitschakelen op dit apparaat</button>`:`<p>Open Knip op dit apparaat met je vingerafdruk of gezicht in plaats van je wachtwoord. Je wachtwoord blijft werken. Vul het hier één keer in.</p>
     <form data-form="bio" style="display:flex;flex-direction:column;gap:12px" autocomplete="off">
     <label class="field">Wachtwoord<input type="password" name="pw" required autocomplete="off"></label>
     <div class="err" id="bio-msg" role="status"></div><button class="btn primary" type="submit">Inschakelen op dit apparaat</button></form>`}</section>`:''}
@@ -1192,7 +1192,7 @@ document.addEventListener('submit',async e=>{const f=e.target,kind=f.dataset.for
 function exportCsv(){if(!confirm('Deze kopie is niet versleuteld. Iedereen die het bestand opent kan je cijfers lezen. Doorgaan?'))return;
   const q=s=>'"'+String(s).replace(/"/g,'""')+'"',rows=[['Categorie','Post',...MND,'Totaal'].join(';')];
   for(const c of cats())for(const it of YD().items.filter(i=>i.cat===c.id))rows.push([q(c.name),q(it.name),...it.amounts.map(a=>a==null?'':String(a).replace('.',',')),String(r2(sum(it.amounts))).replace('.',',')].join(';'));
-  dl('\ufeff'+rows.join('\r\n'),'huishoudboekje-'+S.year+'.csv','text/csv')}
+  dl('\ufeff'+rows.join('\r\n'),'knip-'+S.year+'.csv','text/csv')}
 $('#btn-open').onclick=pickFile;
 $('#file-in').onchange=async e=>{const f=e.target.files[0];if(f)await gotFile(await f.text(),f.name,null);e.target.value=''};
 $('#csv-in').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f&&S.imp)await readCsvFile(f)};
@@ -1212,11 +1212,11 @@ $('#btn-back').onclick=()=>showLock('lock-pick');$('#btn-back2').onclick=()=>sho
 $('#btn-new').onclick=()=>{showLock('lock-new');$('#npw1').focus()};
 $('#lock-new').onsubmit=async e=>{e.preventDefault();const a=$('#npw1').value,b=$('#npw2').value,err=$('#new-err');
   if(a.length<12){err.textContent='Gebruik minimaal 12 tekens.';return}if(a!==b){err.textContent='De twee wachtwoorden zijn niet gelijk.';return}
-  let h=null;if('showSaveFilePicker' in window){try{h=await showSaveFilePicker({suggestedName:'huishoudboekje-gegevens.hbk',types:[{description:'Huishoudboekje',accept:{'application/json':['.hbk']}}]})}catch(x){if(x.name==='AbortError')return}}
+  let h=null;if('showSaveFilePicker' in window){try{h=await showSaveFilePicker({suggestedName:'knip.hbk',types:[{description:'Knip',accept:{'application/json':['.hbk']}}]})}catch(x){if(x.name==='AbortError')return}}
   const salt=crypto.getRandomValues(new Uint8Array(16)),yr=String(new Date().getFullYear());
   Object.assign(S,{d:normalize({format:'huishoudboekje',version:2,lowBalance:1500,categories:DEFCATS(),birthdayCat:'huishouden',potAccount:'sparen',
     accounts:[{id:'sparen',name:'Sparen',kind:'spaar',start:{}}],rules:{},years:{[yr]:{startBalance:0,items:[],birthdays:[],pot:[],expected:[],tx:[]}}}),
-    salt,iter:ITER,key:await deriveKey(a,salt,ITER),handle:h,fileName:h?h.name:'huishoudboekje-gegevens.hbk',weak:false,dirty:true});
+    salt,iter:ITER,key:await deriveKey(a,salt,ITER),handle:h,fileName:h?h.name:'knip.hbk',weak:false,dirty:true});
   $('#npw1').value=$('#npw2').value='';if(h)kvSet('last',h);enter();await save()};
 if(!window.isSecureContext||!crypto.subtle){$('#lock-pick').innerHTML='<div class="err">Deze browser ondersteunt de versleuteling niet. Open de app in Chrome of Edge.</div>'}
 bioInit().then(()=>{refreshBio();offerLast()});
