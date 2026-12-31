@@ -659,21 +659,29 @@ async function ensurePending(){if(S.pendingText!=null||!S.pendingHandle)return;c
   let f;try{f=await h.getFile()}catch{throw new Error('Het bestand is niet gevonden. Kies het opnieuw via "Ander bestand kiezen".')}
   S.pendingText=await f.text();S.pendingStamp=stampOf(f)}
 const stayDays=()=>UI.stay==='7d'?7:UI.stay==='30d'?30:0;
-function stayArm(){const n=stayDays();if(n&&S.key&&S.salt)kvSet('stay',{key:S.key,salt:toB64(S.salt),iter:S.iter,weak:!!S.weak,until:Date.now()+n*864e5});else kvDel('stay')}
-async function stayUnlock(){const rec=await kvGet('stay');if(!rec||!(rec.until>Date.now())){await kvDel('stay');throw new Error('Je bent op dit apparaat niet meer ingelogd. Vul je wachtwoord in.')}
-  await ensurePending();let env;try{env=JSON.parse(S.pendingText)}catch{env=null}
+const idleMin=()=>UI.stay==='1u'?60:UI.stay==='8u'?480:15;
+let STAYT=0;
+function tabId(mk){let t='';try{t=sessionStorage.getItem('knip-tab')||'';if(!t&&mk){t=toB64(crypto.getRandomValues(new Uint8Array(12)));sessionStorage.setItem('knip-tab',t)}}catch{}return t}
+const stayOk=r=>!!(r&&r.until>Date.now()&&(r.days||(r.tab&&r.tab===tabId())));
+async function stayArm(keep){if(!S.key||!S.salt)return;const n=stayDays(),tab=tabId(true);if(!n&&!tab){await kvDel('stay');return}
+  let until=Date.now()+(n?n*864e5:idleMin()*6e4);if(keep&&n){const r=await kvGet('stay');if(r&&r.days&&r.until>Date.now())until=r.until}
+  STAYT=Date.now();await kvSet('stay',{key:S.key,salt:toB64(S.salt),iter:S.iter,weak:!!S.weak,days:n>0,tab,until,name:S.handle?'':S.fileName,text:S.handle?'':S.sessText||'',dirty:!S.handle&&S.dirty})}
+async function stayDrop(){const r=await kvGet('stay');if(r&&!r.days&&r.tab===tabId())await kvDel('stay')}
+async function stayUnlock(){const rec=await kvGet('stay');if(!stayOk(rec)){if(rec&&!(rec.until>Date.now()))await kvDel('stay');throw new Error('Je bent op dit apparaat niet meer ingelogd. Vul je wachtwoord in.')}
+  const copy=S.fromSess;S.fromSess=false;await ensurePending();let env;try{env=JSON.parse(S.pendingText)}catch{env=null}
   if(!env||env.format!=='huishoudboekje-versleuteld')throw new Error('Dit is geen gegevensbestand van Knip.');
   let plain;try{if(env.salt!==rec.salt||env.iter!==rec.iter)throw 0;plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:fromB64(env.iv)},rec.key,fromB64(env.data))}catch{throw new Error('Dit bestand opent niet zonder wachtwoord. Vul je wachtwoord in.')}
-  finishUnlock({d:JSON.parse(td.decode(plain)),key:rec.key,salt:fromB64(env.salt),iter:env.iter},!!rec.weak,true)}
-async function refreshStay(auto){const b=$('#btn-stay');if(!b)return;const rec=await kvGet('stay'),ok=!!(rec&&rec.until>Date.now());if(rec&&!ok)kvDel('stay');
+  finishUnlock({d:JSON.parse(td.decode(plain)),key:rec.key,salt:fromB64(env.salt),iter:env.iter},!!rec.weak,true);
+  if(copy&&rec.dirty&&!S.handle){S.dirty=true;S.saveState='download';paintSave()}}
+async function refreshStay(auto){const b=$('#btn-stay');if(!b)return;const rec=await kvGet('stay'),ok=stayOk(rec);if(rec&&!(rec.until>Date.now()))kvDel('stay');
   b.hidden=!ok;if(!ok||S.d)return;$('#btn-unlock').classList.remove('primary');$('#btn-bio').classList.remove('primary');
   let p='';if(auto&&S.pendingHandle&&S.pendingHandle.queryPermission)try{p=await S.pendingHandle.queryPermission({mode:'readwrite'})}catch{}
   if(p==='granted'&&!S.d)b.click();else b.focus()}
 function finishUnlock(r,weak,viaStay){
-  Object.assign(S,{d:normalize(r.d),key:r.key,salt:r.salt,iter:r.iter,handle:S.pendingHandle,lastText:S.pendingHandle?S.pendingText:null,stamp:S.pendingStamp,conflict:null,force:false,
+  Object.assign(S,{d:normalize(r.d),key:r.key,salt:r.salt,iter:r.iter,handle:S.pendingHandle,lastText:S.pendingHandle?S.pendingText:null,sessText:S.pendingHandle?null:S.pendingText,stamp:S.pendingStamp,conflict:null,force:false,
     pendingText:null,pendingHandle:null,pendingStamp:null,dirty:false,weak,saveState:''});
   if(S.handle)kvSet('last',S.handle);
-  if(!viaStay)stayArm();
+  stayArm(!!viaStay);
   enter()}
 async function unlock(pw){finishUnlock(await openData(S.pendingText,pw),pw.length<12)}
 let BIO=false;
@@ -743,13 +751,14 @@ function enter(){$('#lock').hidden=true;$('#app').hidden=false;
   S.month=S.year===b.y?b.m:0;S.view='overzicht';S.period='jaar';S.imp=null;S.q='';UNDO=[];LASTJ=JSON.stringify(S.d);S.bk='';
   render();armIdle();bkCheck()}
 function lockNow(){clearTimeout(saveTimer);clearTimeout(idleTimer);UNDO=[];LASTJ=null;
-  Object.assign(S,{d:null,key:null,salt:null,handle:null,pendingText:null,dirty:false,imp:null,potOpen:{},lastText:null,stamp:null,conflict:null,force:false,saveAgain:false});CACHE={};
+  Object.assign(S,{d:null,key:null,salt:null,handle:null,pendingText:null,dirty:false,imp:null,potOpen:{},lastText:null,sessText:null,fromSess:false,stamp:null,conflict:null,force:false,saveAgain:false});CACHE={};
   $('#main').innerHTML='';$('#app').hidden=true;$('#lock').hidden=false;showLock('lock-pick');offerLast()}
 function askPw(h){S.pendingText=null;S.pendingHandle=h;S.pendingStamp=null;S.fileName=h.name;
   $('#lock-file').textContent=h.name;$('#lock-err').textContent=S.lockMsg;S.lockMsg='';$('#pw').value='';showLock('lock-pw');$('#pw').focus();refreshBio().then(()=>refreshStay(true))}
 async function offerLast(){const h=await kvGet('last');const b=$('#btn-last'),ok=!!(h&&h.name);if(!b)return;
   b.hidden=!ok;$('#lock-intro').hidden=ok;$('#btn-open').classList.toggle('primary',!ok);
-  if(ok){b.textContent='Verder met '+h.name;b.onclick=()=>askPw(h);if(!S.d&&!$('#lock-pick').hidden)askPw(h)}}
+  if(ok){b.textContent='Verder met '+h.name;b.onclick=()=>askPw(h);if(!S.d&&!$('#lock-pick').hidden)askPw(h);return}
+  const r=await kvGet('stay');if(stayOk(r)&&r.text&&r.tab===tabId()&&!S.d&&!$('#lock-pick').hidden){S.fromSess=true;await gotFile(r.text,r.name||'knip.hbk',null);try{await stayUnlock()}catch{S.fromSess=false}}}
 const BKRE=/^knip-reservekopie-\d{4}-\d{2}\.hbk$/;
 async function bkRun(force){const dir=await kvGet('bkdir');S.bkDir=dir?dir.name:'';if(!dir||!S.d)return 'uit';const ym=todayStr().slice(0,7),name=`knip-reservekopie-${ym}.hbk`;
   try{if(!force&&await kvGet('bkmonth')===ym)return 'ok';
@@ -792,6 +801,7 @@ async function diskChange(){
   if(!S.handle||S.lastText==null)return null;
   const f=await S.handle.getFile();if(S.stamp&&f.lastModified===S.stamp.m&&f.size===S.stamp.s)return null;
   const t=await f.text();if(t===S.lastText){S.stamp=stampOf(f);return null}
+  try{if(JSON.parse(t).format!=='huishoudboekje-versleuteld')return null}catch{return null}
   return {t,stamp:stampOf(f)}}
 async function reopen(text){
   const env=JSON.parse(text);if(env.format!=='huishoudboekje-versleuteld')throw new Error('formaat');
@@ -824,11 +834,11 @@ async function save(){if(!S.d)return;
       Object.assign(S,{dirty:false,force:false,conflict:null,lastText:text});
       try{S.stamp=stampOf(await S.handle.getFile())}catch{S.stamp=null}
       S.saveState='Opgeslagen om '+new Date().toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'})}
-    else S.saveState='download'}
+    else{S.saveState='download';S.sessText=await sealData();await stayArm(true)}}
   catch(e){S.saveState='fout'}
   S.saving=false;paintSave();
   if(S.saveAgain){S.saveAgain=false;if(S.d&&!S.conflict){S.dirty=true;return save()}}}
-async function download(){const text=await sealData();dl(text,S.fileName||'knip.hbk','application/json');S.dirty=false;S.saveState='Gedownload';paintSave()}
+async function download(){const text=await sealData();dl(text,S.fileName||'knip.hbk','application/json');S.dirty=false;S.saveState='Gedownload';paintSave();if(!S.handle){S.sessText=text;stayArm(true)}}
 function dl(text,name,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 function saveHtml(){const s=S.saveState;
   if(s==='download')return `Niet opgeslagen <button data-a="download">Bestand downloaden</button>`;
@@ -837,8 +847,8 @@ function saveHtml(){const s=S.saveState;
   if(s==='bezig')return 'Opslaan…';
   return esc(s||'Alles opgeslagen')}
 function paintSave(){document.querySelectorAll('.savestate').forEach(e=>e.innerHTML=saveHtml())}
-function armIdle(){clearTimeout(idleTimer);const m=UI.stay==='1u'?60:UI.stay==='8u'?480:UI.stay?0:15;if(!m)return;
-  idleTimer=setTimeout(async()=>{if(S.d){if(S.dirty&&S.handle)await save();if(!S.dirty)lockNow();else armIdle()}},m*60*1000)}
+async function idleLock(){if(!S.d)return;if(S.dirty&&S.handle)await save();if(!S.dirty){await stayDrop();lockNow()}else armIdle()}
+function armIdle(){clearTimeout(idleTimer);if(stayDays())return;if(S.d&&Date.now()-STAYT>6e4)stayArm(true);idleTimer=setTimeout(idleLock,idleMin()*6e4)}
 addEventListener('beforeunload',e=>{if(S.dirty){e.preventDefault();e.returnValue=''}});
 ['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{if(S.d)armIdle()},{passive:true}));
 const ICON={overzicht:'<path d="M4 13h6V4H4zm0 7h6v-5H4zm10 0h6v-9h-6zm0-16v5h6V4z"/>',maand:'<path d="M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
@@ -1137,7 +1147,7 @@ function vInst(){const ys=yearsAsc(),next=String(+ys[ys.length-1]+1);
     <div class="err" id="pw-msg" role="status"></div><button class="btn primary" type="submit">Wachtwoord wijzigen</button></form></section>
   <section class="card"><h2>Ingelogd blijven</h2><p>Kies hoe lang Knip op dit apparaat open blijft. De keuze geldt alleen voor dit apparaat.</p>
     <label class="field">Vergrendelen<select data-a="stay">${[['','Na 15 minuten niets doen'],['1u','Na 1 uur niets doen'],['8u','Na 8 uur niets doen'],['7d','Niet: 7 dagen ingelogd blijven, ook na het sluiten van de pagina'],['30d','Niet: 30 dagen ingelogd blijven, ook na het sluiten van de pagina']].map(([v,l])=>`<option value="${v}" ${UI.stay===v?'selected':''}>${l}</option>`).join('')}</select></label>
-    <p class="fine" style="margin:10px 0 0">${stayDays()?`Je blijft ${stayDays()} dagen ingelogd vanaf de laatste keer dat je je wachtwoord of vingerafdruk gebruikte. Iedereen die deze browser op dit apparaat gebruikt, kan in die tijd je cijfers openen. Met de knop Vergrendelen log je meteen uit.`:'Bij 7 of 30 dagen bewaart deze browser de sleutel op dit apparaat. Hij wordt nergens naartoe gestuurd. Kies dat alleen op een apparaat van jezelf.'}</p></section>
+    <p class="fine" style="margin:10px 0 0">${stayDays()?`Je blijft ${stayDays()} dagen ingelogd vanaf de laatste keer dat je je wachtwoord of vingerafdruk gebruikte. Iedereen die deze browser op dit apparaat gebruikt, kan in die tijd je cijfers openen. Met de knop Vergrendelen log je meteen uit.`:'Herlaadt de pagina binnen die tijd, of zet je browser het tabblad even in slaap, dan blijf je ingelogd. Sluit je het tabblad, dan log je opnieuw in. Bij 7 of 30 dagen bewaart deze browser de sleutel langer op dit apparaat; kies dat alleen op een apparaat van jezelf. De sleutel wordt nergens naartoe gestuurd.'}</p></section>
   ${BIO?`<section class="card"><h2>Vingerafdruk of gezicht</h2>${S.bioOn?`<p>Op dit apparaat open je Knip met je vingerafdruk of gezicht. Je wachtwoord blijft werken.</p>
     <button class="btn" data-a="biooff">Uitschakelen op dit apparaat</button>`:`<p>Open Knip op dit apparaat met je vingerafdruk of gezicht in plaats van je wachtwoord. Je wachtwoord blijft werken. Vul het hier één keer in.</p>
     <form data-form="bio" style="display:flex;flex-direction:column;gap:12px" autocomplete="off">
