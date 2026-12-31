@@ -149,7 +149,7 @@ table.plain th{font-size:12.5px;color:var(--ink2)}
 .chk:checked::after{content:"";width:6px;height:11px;border:solid var(--card);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
 .empty{padding:22px;text-align:center;color:var(--ink2)}
 .scroll{overflow:auto;border-radius:var(--r);border:1px solid var(--line);background:var(--card);max-height:calc(100vh - 150px)}
-table.year{border-collapse:separate;border-spacing:0;font-size:13.5px;min-width:1180px;width:100%}
+table.year{border-collapse:separate;border-spacing:0;font-size:13.5px;min-width:1236px;width:100%}
 table.year th,table.year td{padding:0;border-bottom:1px solid var(--line);white-space:nowrap}
 table.year thead th{position:sticky;top:0;background:var(--card);z-index:3;padding:9px 8px;text-align:right;font-size:12.5px;color:var(--ink2)}
 table.year th.nm,table.year td.nm{position:sticky;left:0;background:var(--card);z-index:2;text-align:left;padding:0 10px 0 14px;max-width:250px;min-width:190px;overflow:hidden;text-overflow:ellipsis;border-right:1px solid var(--line)}
@@ -343,6 +343,32 @@ button.link:hover{color:var(--ink)}
 @media (max-width:720px){.srow{grid-template-columns:minmax(0,1fr) auto}.srow .nm{grid-column:1/-1}}
 .stop{border-top:1px solid var(--line);padding-top:13px;display:flex;flex-direction:column;gap:11px}
 .gone{margin:10px 2px 0}
+.ln .nm small.dy{flex:none;white-space:nowrap;font-size:12.5px}
+table.year th.dg{text-align:center}
+table.year td.dg input{width:46px;text-align:center}
+table.year td.dg input::placeholder{color:var(--ink2);opacity:.7}
+.uphead{display:flex;gap:10px 34px;flex-wrap:wrap;margin-bottom:12px}
+.uprow{display:grid;grid-template-columns:118px minmax(0,1fr) 118px 118px;gap:4px 14px;align-items:center;padding:9px 4px}
+.uph{font-size:12.5px;color:var(--ink2);font-weight:600;padding-top:0;padding-bottom:6px}
+.uph span:nth-child(n+3),.uprow .a,.uprow .b{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.up{border-top:1px solid var(--line)}
+.up summary{cursor:pointer;list-style:none}
+.up summary::-webkit-details-marker{display:none}
+.up summary:hover{background:var(--soft)}
+.up .d{font-weight:600}
+.up .d::before{content:'▸';display:inline-block;width:16px;color:var(--ink2);transition:transform .15s}
+.up[open] .d::before{transform:rotate(90deg)}
+.up .n{color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.up .b{font-weight:600}
+.upl{background:var(--soft);border-radius:10px;margin:0 0 8px;padding:6px 12px 6px 22px;font-size:13.5px}
+.upl div{display:flex;justify-content:space-between;gap:14px;padding:3px 0}
+.upl small{color:var(--ink2);margin-left:8px}
+.upl .num{white-space:nowrap}
+@media (max-width:640px){.uprow{grid-template-columns:minmax(0,1fr) auto}.uph{display:none}.up .d{grid-column:1;grid-row:1}.up .b{grid-column:2;grid-row:1}.up .n{grid-column:1;grid-row:2;padding-left:16px;white-space:normal}.up .a{grid-column:2;grid-row:2;color:var(--ink2)}}
+@media (prefers-reduced-motion:reduce){.up .d::before{transition:none}}
+.uphint{margin:0 0 12px;background:var(--warn-bg);color:var(--warn-ink);border-radius:10px;padding:9px 12px;font-size:14px}
+.ups.nob .b{visibility:hidden}
+@media (max-width:640px){.ups.nob .b{display:none}}
 </style>
 <script>
 'use strict';
@@ -457,6 +483,40 @@ const dayTxt=d=>fmtDay(d)+' '+d.slice(0,4);
 const dayNum=d=>Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10))/864e5;
 const daysTo=d=>Math.round(dayNum(d)-dayNum(todayStr()));
 const leftTxt=n=>n>1?`nog ${n} dagen`:n===1?'morgen':n===0?'vandaag':n===-1?'1 dag te laat':`${-n} dagen te laat`;
+const dim=(y,m)=>new Date(y,m+1,0).getDate();
+const iso=(y,m,d)=>y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+function dateOf(y,m,d){let cy=+y,cm=m;if(mStart()>1&&d>=mStart()){cm--;if(cm<0){cm=11;cy--}}return iso(cy,cm,Math.min(d,dim(cy,cm)))}
+const dayOf=it=>{if(it.day)return it.day;const ac=it.account&&accById(it.account);return ac&&ac.kind==='cc'&&ac.debitDay||null};
+const bmEnd=(y,m)=>iso(+y,m,mStart()>1?mStart()-1:dim(+y,m));
+const wdTxt=d=>WD[new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10)).getDay()]+' '+fmtDay(d);
+const plusMin=v=>(v<0?'− ':'+ ')+fe(Math.abs(v));
+function twins(it,y=S.year){const out=[],oc=it.cat,on=norm(it.name);
+  for(const yy of yearsAsc()){if(yy===y)continue;const s=S.d.years[yy].items.filter(o=>o.cat===oc&&norm(o.name)===on);if(s.length===1)out.push([yy,s[0]])}
+  return out}
+function setDay(it,d,y=S.year){for(const o of [it,...twins(it,y).map(x=>x[1])]){if(d)o.day=d;else delete o.day}}
+const bmStart=(y,m)=>mStart()>1?dateOf(y,m,mStart()):iso(+y,m,1);
+function upcoming(){const td=todayStr(),by=balYear(td);if(!by)return null;
+  const tb=bmOf(td);let L=tb,end=bmEnd(tb.y,tb.m);
+  if(dayNum(end)-dayNum(td)<5){const n=nextOf(tb.m,tb.y);if(S.d.years[n.y]){L=n;end=bmEnd(n.y,n.m)}}
+  const prev=String(+by-1),months=[];
+  if(S.d.years[prev])for(let m=0;m<12;m++)months.push([prev,m]);
+  for(const y of yearsAsc()){if(y<by)continue;for(let m=0;m<12;m++)if(y<L.y||(y===L.y&&m<=L.m))months.push([y,m])}
+  const days={},spread=[],put=(dt,e)=>(days[dt]??=[]).push(e);let have=0,tot=0,loose=0;
+  for(const [y,m] of months)for(const l of lines(m,y)){const inc=isInc(l.cat),old=y<tb.y||(y===tb.y&&m<tb.m);let dt=null,it=null;
+    if(l.k==='b'){const b=find(YD(y).birthdays,l.id);dt=b&&b.date||null}
+    else{it=find(YD(y).items,l.id);const d=it&&dayOf(it);dt=d?dateOf(y,m,d):null;if(it&&!it.variabel&&y===L.y&&m===L.m){tot++;if(d)have++}}
+    const open=r2(l.amount-l.done);if(open<0.005)continue;const amt=inc?open:-open;
+    if(dt&&dt>=td&&dt<=end)put(dt,{name:l.name,amt,note:''});
+    else if(!dt&&!old&&!inc&&it&&it.variabel){const from=Math.max(dayNum(td),dayNum(bmStart(y,m)));spread.push({name:l.name,amt,from,n:dayNum(bmEnd(y,m))-from+1})}
+    else{if(!dt&&!old)loose++;put(inc||(dt&&dt>end)?end:td,{name:l.name,amt,note:dt?(dt<td?'was ':'valt op ')+fmtDay(dt):old?MAAND[m]+' '+y:'zonder dag'})}}
+  const keys=new Set(Object.keys(days));if(spread.length)keys.add(end);
+  const now=nowBal(by),rows=[];let bal=now,pd=null;
+  for(const dt of [...keys].sort()){const D=dayNum(dt),items=days[dt]||[];
+    for(const s of spread){const p=x=>x==null||x<s.from?0:r2(s.amt*Math.min(1,(x-s.from+1)/s.n)),sh=r2(p(D)-p(pd));if(Math.abs(sh)>=0.005)items.push({name:s.name,amt:sh,note:'deel van je budget'})}
+    pd=D;if(!items.length)continue;const net=r2(items.reduce((a,e)=>a+e.amt,0));bal=r2(bal+net);
+    rows.push({k:dt,label:dt===td?'vandaag':wdTxt(dt),items,net,bal,what:items.length===1?items[0].name:items.length+' posten'})}
+  let low={bal:now,label:'vandaag'};for(const r of rows)if(r.bal<low.bal)low={bal:r.bal,label:r.label};
+  return {by,now,end,rows,low,endBal:bal,have,tot,loose,spread:spread.length,ready:have*2>=tot}}
 function paidAfter(o,y,end){if(!end)return -1;for(let m=endM({end},y)+1;m<12;m++)if(o.paid[m]&&o.amounts[m]!=null)return m;return -1}
 const modeOf=v=>{const c={};let b=null;for(const x of v){c[x]=(c[x]||0)+1;if(b==null||c[x]>c[b])b=x}return b};
 const setStop=(o,s)=>{for(const k of ['end','cancel','cancelBy']){if(s[k])o[k]=s[k];else delete o[k]}};
@@ -594,7 +654,7 @@ async function refreshBio(){const b=$('#btn-bio');if(!b)return;const rec=BIO?awa
 const DEFCATS=()=>[['wonen','Wonen'],['verzekeringen','Verzekeringen'],['huishouden','Huishouden'],['financieel','Financieel'],['vervoer','Vervoer'],['abonnementen','Abonnementen']].map(([id,name])=>({id,name,type:'expense'})).concat([{id:'inkomsten',name:'Inkomsten',type:'income'}]);
 function normYear(y){y.items??=[];y.birthdays??=[];y.pot??=[];y.expected??=[];y.tx??=[];if(y.startBalance===undefined)y.startBalance=0;
   for(const it of y.items){it.amounts=MND.map((_,i)=>it.amounts?.[i]??null);it.paid=MND.map((_,i)=>!!it.paid?.[i]);
-    if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(it.end||''))delete it.end;if(!it.cancel)delete it.cancel;if(!it.cancel||!/^\d{4}-\d{2}-\d{2}$/.test(it.cancelBy||''))delete it.cancelBy}
+    if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(it.end||''))delete it.end;if(!(Number.isInteger(it.day)&&it.day>=1&&it.day<=31))delete it.day;if(!it.cancel)delete it.cancel;if(!it.cancel||!/^\d{4}-\d{2}-\d{2}$/.test(it.cancelBy||''))delete it.cancelBy}
   for(const p of y.pot){if(p.kind)continue;const g=p.group||'',nm=p.name||'',i=nm.indexOf(' – ');
     if(/concert|uitje/i.test(g)&&i>0){p.group=nm.slice(0,i).trim();const r=nm.slice(i+3).trim();p.name=r.charAt(0).toUpperCase()+r.slice(1);p.kind='uitje'}
     else p.kind=/concert|uitje|festival|theater|dagje/i.test(g)?'uitje':'vakantie'}
@@ -709,7 +769,7 @@ function vOverzicht(){const T=allTot(),yd=YD(),bal=hasBal();
   const by={};pm.forEach(m=>{for(const c in T[m].by)by[c]=(by[c]||0)+T[m].by[c]});
   const rows=expCats().map(c=>({c,v:by[c.id]||0})).filter(r=>r.v>0);
   const pl=S.period==='jaar'?'heel '+S.year:MAAND[+S.period]+' '+S.year;
-  const savedIt=yd.items.filter(i=>i.saving),saved=savedIt.reduce((s,i)=>s+sum(effs(i)),0),st=stops();
+  const savedIt=yd.items.filter(i=>i.saving),saved=savedIt.reduce((s,i)=>s+sum(effs(i)),0),st=stops(),td0=todayStr(),up0=upcoming(),up=up0&&(S.year===up0.by||S.year===bmOf(td0).y||S.year===td0.slice(0,4))?up0:null;
   const potYear=yd.pot.filter(p=>potMonth(p)>=0).reduce((s,p)=>s+(p.amount||0),0);
   const incYear=T.reduce((s,t)=>s+t.inc,0),expYear=T.reduce((s,t)=>s+t.exp,0),expSum=yd.expected.reduce((s,e)=>s+(e.amount||0),0);
   const legend=rows.map(r=>{const open=S.openCat===r.c.id;
@@ -737,6 +797,14 @@ function vOverzicht(){const T=allTot(),yd=YD(),bal=hasBal();
     <div class="card kpi"><div class="l">Resultaat</div><div class="v ${res<0?'neg':'pos'}">${res<0?'−':'+'}${fe(Math.abs(res))}</div><div class="s">inkomsten min uitgaven</div></div>
     <div class="card kpi"><div class="l">Nog te ontvangen</div><div class="v">${fe(openI)}</div><div class="s">${pl}</div></div>
   </section>
+  ${up&&up.rows.length?`<section class="card sec"><div class="cardhead"><h2>Komende dagen</h2><span class="muted">tot en met ${esc(wdTxt(up.end))}${mStart()>1?', de dag voor je salaris':''}</span></div>
+    <div class="uphead">${up.ready?`<div class="stat"><div class="l">Laagste saldo</div><div class="v ${up.low.bal<S.d.lowBalance?'neg':''}">${fe(up.low.bal)}</div><div class="fine">${esc(up.low.label)}</div></div>`:''}
+      <div class="stat"><div class="l">Saldo nu</div><div class="v">${fe(up.now)}</div></div>
+      <div class="stat"><div class="l">Saldo op ${esc(fmtDay(up.end))}</div><div class="v ${up.endBal<S.d.lowBalance?'neg':''}">${fe(up.endBal)}</div></div></div>
+    ${up.ready?'':`<p class="uphint">Bij ${up.tot-up.have} van de ${up.tot} posten staat nog geen dag. Vul die in bij het tabblad Jaar, in de kolom Dag. Daarna zie je hier per dag hoe je saldo verloopt en wat het laagste punt is.</p>`}
+    <div class="ups ${up.ready?'':'nob'}"><div class="uprow uph"><span>Dag</span><span></span><span>Af of bij</span><span class="b">Saldo daarna</span></div>${up.rows.map(r=>`<details class="up"><summary class="uprow"><span class="d">${esc(r.label)}</span><span class="n">${esc(r.what)}</span><span class="a">${plusMin(r.net)}</span><span class="b ${r.bal<S.d.lowBalance?'neg':''}">${fe(r.bal)}</span></summary>
+      <div class="upl">${r.items.map(e=>`<div><span>${esc(e.name)}${e.note?`<small>${esc(e.note)}</small>`:''}</span><span class="num">${plusMin(e.amt)}</span></div>`).join('')}</div></details>`).join('')}</div>
+    <div class="fine" style="margin-top:10px">${up.ready&&up.loose?'Posten zonder dag zijn voorzichtig meegeteld: uitgaven vandaag, inkomsten op de laatste dag. ':''}${up.spread?'Budgetten die je in delen uitgeeft, zijn gelijk over de dagen verdeeld. ':''}Afgevinkte posten tellen niet meer mee.</div></section>`:''}
   ${st.length?`<section class="card sec"><div class="cardhead"><h2>Opzeggen en stoppen</h2><span class="muted">klik op een post om het aan te passen</span></div>
     <div class="stops">${st.map(r=>`<div class="srow"><button class="lnk nm" data-a="edititem" data-id="${esc(r.it.id)}">${esc(r.it.name)}</button><span class="st"><span class="chip ${r.warn?'warn':''}">${esc(r.txt)}</span>${r.sub?`<span class="fine">${esc(r.sub)}</span>`:''}</span><span class="am">${r.amt}</span></div>`).join('')}</div></section>`:''}
   <section class="grid g2 sec">
@@ -772,11 +840,11 @@ function vMaand(){const T=allTot(),m=S.month,t=T[m],L=lines(m),yd=YD(),le=liveEn
     const tot=all.reduce((s,l)=>s+l.amount,0),open=all.reduce((s,l)=>s+l.amount-l.done,0);
     return `<section class="card group"><div class="ghead"><span class="dot" style="background:${c.type==='income'?'var(--ink)':catColor(c.id)}"></span><h3>${esc(c.name)}</h3>
       <span class="open">${open>0.004?fe(open)+' open':'alles afgevinkt'}</span><b class="num">${fe(tot)}</b></div>
-      ${ls.map(l=>{const key=l.id+'|'+m,isOpen=S.openLine===key,li=l.k==='i'?find(yd.items,l.id):null,tg=li?tagOf(li,m):null;
+      ${ls.map(l=>{const key=l.id+'|'+m,isOpen=S.openLine===key,li=l.k==='i'?find(yd.items,l.id):null,tg=li?tagOf(li,m):null,dy=li?dayOf(li):null;
         const prog=l.k==='i'&&l.variabel&&!l.paid&&l.spent>0?`<div class="fine">${fe(l.spent)} van ${fe(l.budget??0)} uitgegeven</div><div class="prog"><i style="width:${Math.min(100,l.budget?l.spent/l.budget*100:100)}%"></i></div>`:'';
         const sub=isOpen?`<div class="sublist">${yd.tx.filter(x=>x.src==='bank'&&x.item===l.id&&tm(x)===m).sort((a,b)=>a.d<b.d?-1:1).map(x=>`<div><span class="num">${fmtDay(x.d)}</span><span title="${esc(x.memo||'')}">${esc(x.n)}</span><span class="num">${fe(x.a)}</span><button class="x" data-a="txdel" data-id="${esc(x.id)}" aria-label="Verwijder afschrijving">×</button></div>`).join('')}</div>`:'';
         return `<div class="ln ${l.paid?'paid':''}"><input type="checkbox" class="chk" ${l.paid?'checked':''} data-a="paid" data-k="${l.k}" data-id="${esc(l.id)}" data-m="${m}" data-fk="chk|${l.k}|${esc(l.id)}|${m}" aria-label="${esc(l.name)} ${c.type==='income'?'ontvangen':'betaald'}">
-        <div class="nm"><div class="t">${l.k==='i'?`<button data-a="edititem" data-id="${esc(l.id)}" data-m="${m}">${esc(l.name)}</button>`:`${esc(l.name)}<small>${esc(l.sub)}</small>`}${tg?`<span class="tag ${tg.warn?'warn':''}">${esc(tg.t)}</span>`:''}${l.ntx?`<button class="badge" data-a="openline" data-id="${esc(key)}" aria-expanded="${isOpen}">${l.ntx} afschr.</button>`:''}</div>${prog}</div>
+        <div class="nm"><div class="t">${l.k==='i'?`<button data-a="edititem" data-id="${esc(l.id)}" data-m="${m}">${esc(l.name)}</button>`:`${esc(l.name)}<small>${esc(l.sub)}</small>`}${dy?`<small class="dy">${fmtDay(dateOf(S.year,m,dy))}</small>`:''}${tg?`<span class="tag ${tg.warn?'warn':''}">${esc(tg.t)}</span>`:''}${l.ntx?`<button class="badge" data-a="openline" data-id="${esc(key)}" aria-expanded="${isOpen}">${l.ntx} afschr.</button>`:''}</div>${prog}</div>
         <input class="in bare amt" inputmode="decimal" value="${fn(l.k==='i'&&!l.paid&&l.variabel?l.budget:l.amount)}" data-a="amt" data-k="${l.k}" data-id="${esc(l.id)}" data-m="${m}" data-fk="amt|${l.k}|${esc(l.id)}|${m}" aria-label="Bedrag ${esc(l.name)}"></div>${sub}`}).join('')}</section>`}).join('');
   return topBar('Maand',`<div class="seg-ctl" role="group" aria-label="Filter">${[['alles','Alles'],['open','Open'],['betaald','Betaald']].map(([v,l])=>`<button data-a="filter" data-v="${v}" aria-pressed="${f===v}">${l}</button>`).join('')}</div>
     <div class="stepper"><button class="btn small" data-a="mstep" data-d="-1" aria-label="Vorige maand" ${m===0?'disabled':''}>‹</button><div class="m">${MAAND[m]} ${esc(S.year)}</div><button class="btn small" data-a="mstep" data-d="1" aria-label="Volgende maand" ${m===11?'disabled':''}>›</button></div>
@@ -790,16 +858,16 @@ function vMaand(){const T=allTot(),m=S.month,t=T[m],L=lines(m),yd=YD(),le=liveEn
   </section>${groups||'<div class="card empty">Geen posten in deze maand met dit filter.</div>'}`}
 function vJaar(){const T=allTot(),yd=YD(),ix=txIdx(S.year);
   const gone=it=>endM(it)<0&&!MND.some((_,m)=>ix[it.id+'|'+m]),goneAll=yd.items.filter(gone);
-  const row=it=>{const e=endM(it);return `<tr><td class="nm"><button data-a="edititem" data-id="${esc(it.id)}" title="${esc(it.name+(it.end?', laatste maand '+ymTxt(it.end):''))}">${esc(it.name)}</button></td>${it.amounts.map((a,m)=>m>e?`<td class="ro" title="Gestopt na ${esc(ymTxt(it.end))}">${ix[it.id+'|'+m]?fn(Math.abs(ix[it.id+'|'+m].sum)):'–'}</td>`:`<td class="c ${it.paid[m]&&a!=null?'paid':''}"><input inputmode="decimal" value="${fn(a)}" data-a="amt" data-k="i" data-id="${esc(it.id)}" data-m="${m}" data-fk="g|${esc(it.id)}|${m}" aria-label="${esc(it.name)} ${MAAND[m]}"></td>`).join('')}<td class="t">${fe(sum(effs(it)))}</td></tr>`};
+  const row=it=>{const e=endM(it);return `<tr><td class="nm"><button data-a="edititem" data-id="${esc(it.id)}" title="${esc(it.name+(it.end?', laatste maand '+ymTxt(it.end):''))}">${esc(it.name)}</button></td><td class="c dg"><input inputmode="numeric" value="${it.day||''}" placeholder="${it.day?'':dayOf(it)||''}" data-a="day" data-id="${esc(it.id)}" data-fk="d|${esc(it.id)}" aria-label="Dag van de maand ${esc(it.name)}"></td>${it.amounts.map((a,m)=>m>e?`<td class="ro" title="Gestopt na ${esc(ymTxt(it.end))}">${ix[it.id+'|'+m]?fn(Math.abs(ix[it.id+'|'+m].sum)):'–'}</td>`:`<td class="c ${it.paid[m]&&a!=null?'paid':''}"><input inputmode="decimal" value="${fn(a)}" data-a="amt" data-k="i" data-id="${esc(it.id)}" data-m="${m}" data-fk="g|${esc(it.id)}|${m}" aria-label="${esc(it.name)} ${MAAND[m]}"></td>`).join('')}<td class="t">${fe(sum(effs(it)))}</td></tr>`};
   const block=c=>{const its=yd.items.filter(i=>i.cat===c.id&&!gone(i)),inc=c.type==='income';
     const per=MND.map((_,m)=>inc?T[m].inc:(T[m].by[c.id]||0)),bd=!inc&&c.id===bdCat()&&yd.birthdays.length;
     const bdr=bd?MND.map((_,m)=>yd.birthdays.filter(b=>b.gift&&b.date&&mOf(b.date)===m).reduce((s,b)=>s+(b.amount||0),0)):null;
     if(!its.length&&!bd)return '';
-    return `<tr class="cat"><td class="nm"><span class="sw" style="background:${inc?'var(--ink)':catColor(c.id)}"></span>${esc(c.name)}</td>${per.map(v=>`<td>${fe(v)}</td>`).join('')}<td>${fe(sum(per))}</td></tr>`+
-      its.map(row).join('')+(bd?`<tr><td class="nm muted" style="padding:7px 10px 7px 14px">Verjaardagen (via Potjes)</td>${bdr.map(v=>`<td class="ro">${v?fn(v):''}</td>`).join('')}<td class="t">${fe(sum(bdr))}</td></tr>`:'')};
-  const sumrow=(l,f,cls,tot=true)=>`<tr class="sum"><td class="nm">${l}</td>${T.map(t=>{const v=f(t);return `<td class="${cls&&cls(v)||''}">${fe(v)}</td>`}).join('')}<td>${tot?fe(T.reduce((s,t)=>s+f(t),0)):''}</td></tr>`;
-  return topBar('Jaar',`<span class="muted">Groen is betaald. Afvinken doe je onder Maand.</span><button class="btn primary" data-a="additem">Post toevoegen</button>`)+`
-  <div class="scroll"><table class="year"><thead><tr><th class="nm">Post</th>${MND.map(m=>`<th>${m}</th>`).join('')}<th>Totaal</th></tr></thead><tbody>
+    return `<tr class="cat"><td class="nm"><span class="sw" style="background:${inc?'var(--ink)':catColor(c.id)}"></span>${esc(c.name)}</td><td></td>${per.map(v=>`<td>${fe(v)}</td>`).join('')}<td>${fe(sum(per))}</td></tr>`+
+      its.map(row).join('')+(bd?`<tr><td class="nm muted" style="padding:7px 10px 7px 14px">Verjaardagen (via Potjes)</td><td></td>${bdr.map(v=>`<td class="ro">${v?fn(v):''}</td>`).join('')}<td class="t">${fe(sum(bdr))}</td></tr>`:'')};
+  const sumrow=(l,f,cls,tot=true)=>`<tr class="sum"><td class="nm">${l}</td><td></td>${T.map(t=>{const v=f(t);return `<td class="${cls&&cls(v)||''}">${fe(v)}</td>`}).join('')}<td>${tot?fe(T.reduce((s,t)=>s+f(t),0)):''}</td></tr>`;
+  return topBar('Jaar',`<span class="muted">Groen is betaald. Afvinken doe je onder Maand. Dag is de dag van afschrijving.</span><button class="btn primary" data-a="additem">Post toevoegen</button>`)+`
+  <div class="scroll"><table class="year"><thead><tr><th class="nm">Post</th><th class="dg" title="Dag van de maand waarop het wordt afgeschreven of bijgeschreven">Dag</th>${MND.map(m=>`<th>${m}</th>`).join('')}<th>Totaal</th></tr></thead><tbody>
   ${expCats().map(block).join('')}
   ${sumrow('Totaal uitgaven',t=>t.exp)}
   ${cats().filter(c=>c.type==='income').map(block).join('')}
@@ -1126,6 +1194,7 @@ function itemDialog(it,m=null){const d=$('#dlg'),isNew=!it;let shift='';
     <label class="field">Gaat naar rekening<select name="account"><option value="">Geen</option>${accs().map(a=>`<option value="${esc(a.id)}" ${it&&it.account===a.id?'selected':''}>${a.kind==='cc'?'Creditcard (afschrijving)':'Spaarrekening '+esc(a.name)}</option>`).join('')}</select></label>
     <label class="check"><input type="checkbox" name="saving" ${it&&it.saving?'checked':''}>Telt als sparen</label>
     <label class="check"><input type="checkbox" name="variabel" ${it&&it.variabel?'checked':''}>Budget dat je in delen uitgeeft, zoals boodschappen</label>
+    <label class="field">Dag van afschrijving of ontvangst (mag leeg blijven)<input name="day" inputmode="numeric" value="${it&&it.day||''}" placeholder="${it&&!it.day&&dayOf(it)?dayOf(it)+', van de creditcard':'bijvoorbeeld 1'}"></label>
     <div class="stop"><label class="field">Laatste maand<select name="end"><option value="">Loopt door</option>${opts.map(v=>`<option value="${v}" ${it&&it.end===v?'selected':''}>${ymTxt(v)}</option>`).join('')}</select></label>
     <label class="check"><input type="checkbox" name="cancel" data-a="cancelchk" ${it&&it.cancel?'checked':''}>Deze post moet ik nog opzeggen</label>
     <label class="field" data-w="cancelby" ${it&&it.cancel?'':'hidden'}>Uiterlijk opzeggen op (mag leeg blijven)<input type="date" name="cancelBy" value="${esc(it&&it.cancelBy||'')}"></label></div>
@@ -1240,6 +1309,7 @@ document.addEventListener('change',e=>{const el=e.target;if(!el.dataset||!S.d)re
     case 'mstart':{const v=parseInt(el.value,10);S.d.monthStart=v>=1&&v<=28?v:1;if(I&&I.table)buildImport();break}
     case 'potacc':S.d.potAccount=el.checked?id:null;break;
     case 'low':{const v=parseNum(el.value);if(v!=null)S.d.lowBalance=v;break}
+    case 'day':{const it=find(yd.items,id);if(!it)return;const v=parseInt(el.value,10),d=v>=1&&v<=31?v:null;if((it.day||null)===d){el.value=d||'';return}setDay(it,d);break}
     case 'catname':{const c=catById(id);if(c&&el.value.trim())c.name=el.value.trim();break}
     default:return}
   changed()});
@@ -1249,9 +1319,9 @@ document.addEventListener('submit',async e=>{const f=e.target,kind=f.dataset.for
   if(kind==='item'){const fd=new FormData(f),name=String(fd.get('name')).trim();if(!name)return;let it=find(yd.items,f.dataset.id);
     const extra={cat:fd.get('cat'),saving:!!fd.get('saving'),variabel:!!fd.get('variabel'),account:fd.get('account')||null};
     const st={end:fd.get('end')||null,cancel:!!fd.get('cancel')};st.cancelBy=st.cancel?(fd.get('cancelBy')||null):null;
-    if(it){const chg=(it.end||null)!==st.end||!!it.cancel!==st.cancel||(it.cancelBy||null)!==st.cancelBy,tw=[];
-      if(chg){const oc=it.cat,on=norm(it.name);
-        for(const y of yearsAsc()){if(y===S.year)continue;const s=S.d.years[y].items.filter(o=>o.cat===oc&&norm(o.name)===on);if(s.length===1)tw.push([y,s[0]])}
+    const dv=parseInt(fd.get('day'),10),day=dv>=1&&dv<=31?dv:null;
+    if(it){const chg=(it.end||null)!==st.end||!!it.cancel!==st.cancel||(it.cancelBy||null)!==st.cancelBy,dch=(it.day||null)!==day,tw=chg||dch?twins(it):[];
+      if(chg){
         const bad=[[S.year,it],...tw].map(([y,o])=>[y,paidAfter(o,y,st.end)]).find(x=>x[1]>=0);
         if(bad){alert(`In ${MAAND[bad[1]]} ${bad[0]} is deze post al afgevinkt. Kies een latere laatste maand of haal daar eerst het vinkje weg.`);return}
         const was=it.end||null,wasC=!!it.cancel;setStop(it,st);for(const [,o] of tw)setStop(o,st);
@@ -1260,9 +1330,10 @@ document.addEventListener('submit',async e=>{const f=e.target,kind=f.dataset.for
         if(st.cancel!==wasC)P.push(st.cancel?`${P.length?'De post':name} staat bij Opzeggen en stoppen op het overzicht.`:`De opzegherinnering van ${P.length?'deze post':name} is weg.`);
         else if(!P.length)P.push(`De opzegdatum van ${name} is aangepast.`);
         if(later.length)P.push(`Ook aangepast in ${later.join(' en ')}.`);S.flash=P.join(' ')}
+      if(dch)for(const o of [it,...tw.map(x=>x[1])]){if(day)o.day=day;else delete o.day}
       Object.assign(it,{name},extra)}
     else{const v=parseNum(fd.get('amount'));if(v==null)return;const w=fd.get('when'),o={id:uid(),name,...extra,amounts:MND.map((_,m)=>w==='all'||(w==='rest'&&m>=S.month)||(w==='one'&&m===S.month)?v:null),paid:MND.map(()=>false)};
-      setStop(o,st);yd.items.push(o)}
+      setStop(o,st);if(day)o.day=day;yd.items.push(o)}
     $('#dlg').close();changed()}
   if(kind==='bio'){const btn=f.querySelector('button[type=submit]');$('#bio-msg').textContent='Volg de vraag van je apparaat…';btn.disabled=true;
     try{await bioEnable(f.pw.value);S.bioOn=true;S.flash='Vingerafdruk of gezicht is ingeschakeld op dit apparaat.';render()}
