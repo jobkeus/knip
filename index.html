@@ -935,16 +935,16 @@ function vOverzicht(){const T=allTot(),yd=YD(),bal=hasBal();
       <details class="tbl"><summary>Bekijk als tabel</summary><table class="plain"><thead><tr><th>Maand</th><th>Inkomsten</th><th>Uitgaven</th><th>Resultaat</th>${bal?'<th>Eindsaldo</th>':''}</tr></thead><tbody>
       ${T.map((t,i)=>`<tr><td>${MAAND[i]}</td><td>${fe(t.inc)}</td><td>${fe(t.exp)}</td><td>${fe(t.inc-t.exp)}</td>${bal?`<td>${fe(t.bal)}</td>`:''}</tr>`).join('')}</tbody></table></details></div>
   </section>
-  <section class="grid g2 sec">
+  <section class="grid ${yd.expected.length?'g2 ':''}sec">
     <div class="card"><div class="cardhead"><h2>Sparen in ${esc(S.year)}</h2><span class="muted">${incYear?Math.round(saved/incYear*100):0}% van je inkomsten</span></div>
       <table class="legend"><tbody>
       ${savedIt.map(i=>`<tr><td>${esc(i.name)}</td><td class="r">${fe(sum(effs(i)))}</td></tr>`).join('')||'<tr><td class="muted">Nog geen posten gemarkeerd als sparen.</td><td></td></tr>'}
       <tr><td><b>Opzij gezet</b></td><td class="r"><b>${fe(saved)}</b></td></tr>
       <tr><td>Vakantie en uitjes uit de spaarpot</td><td class="r">− ${fe(potYear)}</td></tr>
       <tr><td><b>Blijft over als spaargeld</b></td><td class="r"><b>${fe(saved-potYear)}</b></td></tr></tbody></table></div>
-    <div class="card"><div class="cardhead"><h2>Verwacht, niet meegeteld</h2><span class="muted">${fe(expSum)}</span></div>
-      <table class="legend"><tbody>${yd.expected.map(e=>`<tr><td>${esc(e.name)}</td><td class="r muted">${MND[e.month]||''}</td><td class="r">${fe(e.amount||0)}</td></tr>`).join('')||'<tr><td class="muted">Niets ingevuld.</td></tr>'}</tbody></table>
-      <div class="fine" style="margin-top:8px">Deze bedragen zitten niet in je saldo. Je beheert ze onder Potjes.</div></div>
+    ${yd.expected.length?`<div class="card"><div class="cardhead"><h2>Verwacht, niet meegeteld</h2><span class="muted">${fe(expSum)}</span></div>
+      <table class="legend"><tbody>${yd.expected.map(e=>`<tr><td>${esc(e.name)}</td><td class="r muted">${MND[e.month]||''}</td><td class="r">${fe(e.amount||0)}</td></tr>`).join('')}</tbody></table>
+      <div class="fine" style="margin-top:8px">Deze bedragen zitten niet in je saldo. Je beheert ze onder Potjes.</div></div>`:''}
   </section>
   ${yearsAsc().length>1?`<section class="card sec"><div class="cardhead"><h2>Jaren vergelijken</h2><span class="muted">klik op een jaar om het te openen</span></div>
     <div class="chart" data-chart="years" role="img" aria-label="Uitgaven per jaar, gestapeld per categorie, met inkomsten als streepje"></div>${keyRow('Inkomsten')}
