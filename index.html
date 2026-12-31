@@ -433,7 +433,7 @@ let UI=uiLoad();uiApply(UI);
       <button class="btn primary" id="btn-open">Gegevensbestand openen</button>
       <div class="drop" id="drop">Laat het bestand hier los</div>
       <button class="btn ghost" id="btn-new">Nieuw, leeg boekje beginnen</button>
-      <input type="file" id="file-in" accept=".hbk,application/json" hidden>
+      <input type="file" id="file-in" hidden>
     </div>
     <form class="stack" id="lock-pw" hidden autocomplete="off">
       <button class="btn primary" type="button" id="btn-stay" hidden>Verder gaan zonder wachtwoord</button>
@@ -634,13 +634,15 @@ async function kvDel(k){try{const db=await idb();await new Promise((res,rej)=>{c
 async function kvGet(k){try{const db=await idb();return await new Promise((res,rej)=>{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}catch{return null}}
 function showLock(which){for(const id of ['lock-pick','lock-pw','lock-new'])$('#'+id).hidden=id!==which}
 async function gotFile(text,name,handle,stamp){S.pendingText=text;S.pendingHandle=handle||null;S.pendingStamp=stamp||null;S.fileName=name;
-  $('#lock-file').textContent=name;$('#lock-err').textContent='';$('#pw').value='';showLock('lock-pw');$('#pw').focus();refreshBio().then(()=>refreshStay(false))}
+  let knip=false;try{knip=JSON.parse(text).format==='huishoudboekje-versleuteld'}catch{}
+  $('#lock-file').textContent=name;$('#lock-err').textContent=knip?'':'Dit is geen gegevensbestand van Knip. Kies het bestand dat eindigt op .hbk.';$('#pw').value='';showLock('lock-pw');$('#pw').focus();refreshBio().then(()=>refreshStay(false))}
+const fileText=f=>f.size>2e7?'':f.text();
 async function pickFile(){
-  if(hasFS){try{const [h]=await showOpenFilePicker({types:[{description:'Knip',accept:{'application/json':['.hbk']}}]});
+  if(hasFS){try{const [h]=await showOpenFilePicker();
       await readHandle(h)}catch(e){if(e.name!=='AbortError')$('#file-in').click()}}
   else $('#file-in').click()}
 async function readHandle(h){try{if(h.requestPermission)await h.requestPermission({mode:'readwrite'})}catch{}
-  const f=await h.getFile();await gotFile(await f.text(),f.name,h,stampOf(f))}
+  const f=await h.getFile();await gotFile(await fileText(f),f.name,h,stampOf(f))}
 async function ensurePending(){if(S.pendingText!=null||!S.pendingHandle)return;const h=S.pendingHandle;let ok='granted';
   try{if(h.requestPermission)ok=await h.requestPermission({mode:'readwrite'})}catch{}
   if(ok!=='granted')throw new Error('Chrome mag het bestand nog niet openen. Klik opnieuw en kies Toestaan.');
@@ -1484,14 +1486,14 @@ function exportCsv(){if(!confirm('Deze kopie is niet versleuteld. Iedereen die h
   for(const c of cats())for(const it of YD().items.filter(i=>i.cat===c.id))rows.push([q(c.name),q(it.name),...effs(it).map(a=>a==null?'':String(a).replace('.',',')),String(r2(sum(effs(it)))).replace('.',',')].join(';'));
   dl('\ufeff'+rows.join('\r\n'),'knip-'+S.year+'.csv','text/csv')}
 $('#btn-open').onclick=pickFile;
-$('#file-in').onchange=async e=>{const f=e.target.files[0];if(f)await gotFile(await f.text(),f.name,null);e.target.value=''};
+$('#file-in').onchange=async e=>{const f=e.target.files[0];if(f)await gotFile(await fileText(f),f.name,null);e.target.value=''};
 $('#csv-in').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f&&S.imp)await readCsvFile(f)};
 const drop=$('#drop');
 ['dragover','dragenter'].forEach(ev=>$('#lock').addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));
 $('#lock').addEventListener('dragleave',()=>drop.classList.remove('over'));
 $('#lock').addEventListener('drop',async e=>{e.preventDefault();drop.classList.remove('over');const it=e.dataTransfer.items&&e.dataTransfer.items[0];
   let h=null;try{if(it&&it.getAsFileSystemHandle)h=await it.getAsFileSystemHandle()}catch{}
-  if(h&&h.kind==='file')await readHandle(h);else{const f=e.dataTransfer.files[0];if(f)await gotFile(await f.text(),f.name,null)}});
+  if(h&&h.kind==='file')await readHandle(h);else{const f=e.dataTransfer.files[0];if(f)await gotFile(await fileText(f),f.name,null)}});
 $('#lock-pw').onsubmit=async e=>{e.preventDefault();const b=$('#btn-unlock');b.disabled=true;b.textContent='Ontgrendelen…';$('#lock-err').textContent='';
   try{await ensurePending();await unlock($('#pw').value);$('#pw').value=''}catch(err){$('#lock-err').textContent=err.message||'Openen is mislukt.'}
   b.disabled=false;b.textContent='Ontgrendelen'};
