@@ -369,6 +369,9 @@ table.year td.dg input::placeholder{color:var(--ink2);opacity:.7}
 .uphint{margin:0 0 12px;background:var(--warn-bg);color:var(--warn-ink);border-radius:10px;padding:9px 12px;font-size:14px}
 .ups.nob .b{visibility:hidden}
 @media (max-width:640px){.ups.nob .b{display:none}}
+.up.nod{border-top:2px solid var(--line)}
+.up.nod .d{font-weight:500}
+.upl .lnk{font:inherit;text-align:left}
 </style>
 <script>
 'use strict';
@@ -501,22 +504,24 @@ function upcoming(){const td=todayStr(),by=balYear(td);if(!by)return null;
   const prev=String(+by-1),months=[];
   if(S.d.years[prev])for(let m=0;m<12;m++)months.push([prev,m]);
   for(const y of yearsAsc()){if(y<by)continue;for(let m=0;m<12;m++)if(y<L.y||(y===L.y&&m<=L.m))months.push([y,m])}
-  const days={},spread=[],put=(dt,e)=>(days[dt]??=[]).push(e);let have=0,tot=0,loose=0;
+  const days={},spread=[],nod=[],put=(dt,e)=>(days[dt]??=[]).push(e);let have=0,tot=0;
   for(const [y,m] of months)for(const l of lines(m,y)){const inc=isInc(l.cat),old=y<tb.y||(y===tb.y&&m<tb.m);let dt=null,it=null;
     if(l.k==='b'){const b=find(YD(y).birthdays,l.id);dt=b&&b.date||null}
     else{it=find(YD(y).items,l.id);const d=it&&dayOf(it);dt=d?dateOf(y,m,d):null;if(it&&!it.variabel&&y===L.y&&m===L.m){tot++;if(d)have++}}
-    const open=r2(l.amount-l.done);if(open<0.005)continue;const amt=inc?open:-open;
-    if(dt&&dt>=td&&dt<=end)put(dt,{name:l.name,amt,note:''});
-    else if(!dt&&!old&&!inc&&it&&it.variabel){const from=Math.max(dayNum(td),dayNum(bmStart(y,m)));spread.push({name:l.name,amt,from,n:dayNum(bmEnd(y,m))-from+1})}
-    else{if(!dt&&!old)loose++;put(inc||(dt&&dt>end)?end:td,{name:l.name,amt,note:dt?(dt<td?'was ':'valt op ')+fmtDay(dt):old?MAAND[m]+' '+y:'zonder dag'})}}
+    const open=r2(l.amount-l.done);if(open<0.005)continue;const amt=inc?open:-open,e={name:l.name,amt,note:'',it,y};
+    if(dt&&dt>=td&&dt<=end)put(dt,e);
+    else if(!dt&&!old&&!inc&&it&&it.variabel){const from=Math.max(dayNum(td),dayNum(bmStart(y,m)));spread.push({name:l.name,amt,from,n:dayNum(bmEnd(y,m))-from+1,it,y})}
+    else if(!dt){if(old)e.note=MAAND[m]+' '+y;else if(L!==tb)e.note=MAAND[m];nod.push(e)}
+    else{e.note=(dt<td?'was ':'valt op ')+fmtDay(dt);put(inc||dt>end?end:td,e)}}
   const keys=new Set(Object.keys(days));if(spread.length)keys.add(end);
   const now=nowBal(by),rows=[];let bal=now,pd=null;
   for(const dt of [...keys].sort()){const D=dayNum(dt),items=days[dt]||[];
-    for(const s of spread){const p=x=>x==null||x<s.from?0:r2(s.amt*Math.min(1,(x-s.from+1)/s.n)),sh=r2(p(D)-p(pd));if(Math.abs(sh)>=0.005)items.push({name:s.name,amt:sh,note:'deel van je budget'})}
+    for(const s of spread){const p=x=>x==null||x<s.from?0:r2(s.amt*Math.min(1,(x-s.from+1)/s.n)),sh=r2(p(D)-p(pd));if(Math.abs(sh)>=0.005)items.push({name:s.name,amt:sh,note:'deel van je budget',it:s.it,y:s.y})}
     pd=D;if(!items.length)continue;const net=r2(items.reduce((a,e)=>a+e.amt,0));bal=r2(bal+net);
     rows.push({k:dt,label:dt===td?'vandaag':wdTxt(dt),items,net,bal,what:items.length===1?items[0].name:items.length+' posten'})}
   let low={bal:now,label:'vandaag'};for(const r of rows)if(r.bal<low.bal)low={bal:r.bal,label:r.label};
-  return {by,now,end,rows,low,endBal:bal,have,tot,loose,spread:spread.length,ready:have*2>=tot}}
+  if(nod.length){bal=r2(bal+nod.reduce((a,e)=>a+e.amt,0));rows.push({k:'nod',nod:true,label:'zonder dag',items:nod,net:r2(nod.reduce((a,e)=>a+e.amt,0)),bal,what:nod.length===1?nod[0].name:nod.length+' posten'})}
+  return {by,now,end,rows,low,endBal:bal,have,tot,loose:nod.length,spread:spread.length,ready:have*2>=tot}}
 function paidAfter(o,y,end){if(!end)return -1;for(let m=endM({end},y)+1;m<12;m++)if(o.paid[m]&&o.amounts[m]!=null)return m;return -1}
 const modeOf=v=>{const c={};let b=null;for(const x of v){c[x]=(c[x]||0)+1;if(b==null||c[x]>c[b])b=x}return b};
 const setStop=(o,s)=>{for(const k of ['end','cancel','cancelBy']){if(s[k])o[k]=s[k];else delete o[k]}};
@@ -770,6 +775,8 @@ function vOverzicht(){const T=allTot(),yd=YD(),bal=hasBal();
   const rows=expCats().map(c=>({c,v:by[c.id]||0})).filter(r=>r.v>0);
   const pl=S.period==='jaar'?'heel '+S.year:MAAND[+S.period]+' '+S.year;
   const savedIt=yd.items.filter(i=>i.saving),saved=savedIt.reduce((s,i)=>s+sum(effs(i)),0),st=stops(),td0=todayStr(),up0=upcoming(),up=up0&&(S.year===up0.by||S.year===bmOf(td0).y||S.year===td0.slice(0,4))?up0:null;
+  const upId=e=>{if(!e.it)return '';if(e.y===S.year)return e.it.id;const n=norm(e.it.name),s=yd.items.filter(o=>o.cat===e.it.cat&&norm(o.name)===n);return s.length===1?s[0].id:''};
+  const upNm=e=>{const id=upId(e);return id?`<button class="lnk" data-a="edititem" data-id="${esc(id)}">${esc(e.name)}</button>`:esc(e.name)};
   const potYear=yd.pot.filter(p=>potMonth(p)>=0).reduce((s,p)=>s+(p.amount||0),0);
   const incYear=T.reduce((s,t)=>s+t.inc,0),expYear=T.reduce((s,t)=>s+t.exp,0),expSum=yd.expected.reduce((s,e)=>s+(e.amount||0),0);
   const legend=rows.map(r=>{const open=S.openCat===r.c.id;
@@ -802,9 +809,9 @@ function vOverzicht(){const T=allTot(),yd=YD(),bal=hasBal();
       <div class="stat"><div class="l">Saldo nu</div><div class="v">${fe(up.now)}</div></div>
       <div class="stat"><div class="l">Saldo op ${esc(fmtDay(up.end))}</div><div class="v ${up.endBal<S.d.lowBalance?'neg':''}">${fe(up.endBal)}</div></div></div>
     ${up.ready?'':`<p class="uphint">Bij ${up.tot-up.have} van de ${up.tot} posten staat nog geen dag. Vul die in bij het tabblad Jaar, in de kolom Dag. Daarna zie je hier per dag hoe je saldo verloopt en wat het laagste punt is.</p>`}
-    <div class="ups ${up.ready?'':'nob'}"><div class="uprow uph"><span>Dag</span><span></span><span>Af of bij</span><span class="b">Saldo daarna</span></div>${up.rows.map(r=>`<details class="up"><summary class="uprow"><span class="d">${esc(r.label)}</span><span class="n">${esc(r.what)}</span><span class="a">${plusMin(r.net)}</span><span class="b ${r.bal<S.d.lowBalance?'neg':''}">${fe(r.bal)}</span></summary>
-      <div class="upl">${r.items.map(e=>`<div><span>${esc(e.name)}${e.note?`<small>${esc(e.note)}</small>`:''}</span><span class="num">${plusMin(e.amt)}</span></div>`).join('')}</div></details>`).join('')}</div>
-    <div class="fine" style="margin-top:10px">${up.ready&&up.loose?'Posten zonder dag zijn voorzichtig meegeteld: uitgaven vandaag, inkomsten op de laatste dag. ':''}${up.spread?'Budgetten die je in delen uitgeeft, zijn gelijk over de dagen verdeeld. ':''}Afgevinkte posten tellen niet meer mee.</div></section>`:''}
+    <div class="ups ${up.ready?'':'nob'}"><div class="uprow uph"><span>Dag</span><span></span><span>Af of bij</span><span class="b">Saldo daarna</span></div>${up.rows.map(r=>`<details class="up ${r.nod?'nod':''}"><summary class="uprow"><span class="d">${esc(r.label)}</span><span class="n">${esc(r.what)}</span><span class="a">${plusMin(r.net)}</span><span class="b ${r.bal<S.d.lowBalance?'neg':''}">${fe(r.bal)}</span></summary>
+      <div class="upl">${r.items.map(e=>`<div><span>${upNm(e)}${e.note?`<small>${esc(e.note)}</small>`:''}</span><span class="num">${plusMin(e.amt)}</span></div>`).join('')}</div></details>`).join('')}</div>
+    <div class="fine" style="margin-top:10px">${up.loose?`Posten zonder dag staan apart onderaan en tellen pas mee in het saldo op ${esc(fmtDay(up.end))}${up.ready?', niet in het laagste saldo':''}. `:''}Klik op een post om de dag aan te passen. ${up.spread?'Budgetten die je in delen uitgeeft, zijn gelijk over de dagen verdeeld. ':''}Afgevinkte posten tellen niet meer mee.</div></section>`:''}
   ${st.length?`<section class="card sec"><div class="cardhead"><h2>Opzeggen en stoppen</h2><span class="muted">klik op een post om het aan te passen</span></div>
     <div class="stops">${st.map(r=>`<div class="srow"><button class="lnk nm" data-a="edititem" data-id="${esc(r.it.id)}">${esc(r.it.name)}</button><span class="st"><span class="chip ${r.warn?'warn':''}">${esc(r.txt)}</span>${r.sub?`<span class="fine">${esc(r.sub)}</span>`:''}</span><span class="am">${r.amt}</span></div>`).join('')}</div></section>`:''}
   <section class="grid g2 sec">
