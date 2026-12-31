@@ -2,8 +2,9 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f4c5c">
 <meta name="referrer" content="no-referrer">
 <title>Knip</title>
 <style>
@@ -372,12 +373,48 @@ table.year td.dg input::placeholder{color:var(--ink2);opacity:.7}
 .up.nod{border-top:2px solid var(--line)}
 .up.nod .d{font-weight:500}
 .upl .lnk{font:inherit;text-align:left}
+#side .foot button:disabled,.mobile-foot .btn:disabled{opacity:.45;cursor:default}
+.banner.hint{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.goal{display:flex;align-items:center;gap:8px;margin-top:8px}
+.gbar{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden;display:block}
+.gbar i{display:block;height:100%;background:var(--pos);border-radius:3px}
+.goalline{margin:12px 0 0;font-size:14px;background:var(--soft);border-radius:10px;padding:9px 12px}
+.goalline.warn{background:var(--warn-bg);color:var(--warn-ink)}
+.jtools{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.jtools #q{flex:1 1 240px;max-width:420px}
+.qsum{margin:12px 2px;font-size:14px;color:var(--ink2)}
+.qres{display:flex;flex-direction:column;gap:12px}
+.qy{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;align-items:start}
+.qi{display:flex;justify-content:space-between;gap:14px;padding:4px 0;border-bottom:1px solid var(--line);font-size:14px}
+.qi .num{white-space:nowrap}
+.qy>div .qi:last-child,.qres>div>.qi:last-child{border-bottom:0}
+.ponly{display:none}
+@media print{
+  @page{size:A4 landscape;margin:8mm}
+  html,body{background:#fff!important}
+  #app{display:block}
+  #side,.mobile-foot,.banner,.flash,.jtools,.top,.gone,#tip{display:none!important}
+  .ponly{display:block;font-size:13px;margin:0 0 6px}
+  #main{padding:0;max-width:none}
+  .scroll{overflow:visible;max-height:none;border:0;border-radius:0}
+  table.year{min-width:0;font-size:9.5px}
+  table.year thead th,table.year th.nm,table.year td.nm{position:static}
+  table.year thead th{padding:3px;font-size:9px}
+  table.year th.nm,table.year td.nm{min-width:0;max-width:none;padding:0 6px 0 2px}
+  table.year td.nm button{max-width:none;padding:1px 0;font-size:inherit}
+  table.year td.c input{width:52px;padding:1px 3px;font-size:inherit}
+  table.year td.dg input{width:22px}
+  table.year td.t,table.year tr.sum td,table.year tr.cat td,table.year td.ro{padding:1px 3px}
+  table.year tr.cat td.nm,table.year tr.sum td.nm{padding-left:2px}
+  table.year tr{break-inside:avoid}
+  .card.sec{break-inside:avoid;box-shadow:none}
+}
 </style>
 <script>
 'use strict';
 const UIKEY='knip-weergave';
 function uiLoad(){let u={};try{u=JSON.parse(localStorage.getItem(UIKEY))||{}}catch{}
-  return {theme:['light','dark'].includes(u.theme)?u.theme:'auto',side:/^#[0-9a-f]{6}$/i.test(u.side||'')?u.side.toLowerCase():''}}
+  return {theme:['light','dark'].includes(u.theme)?u.theme:'auto',side:/^#[0-9a-f]{6}$/i.test(u.side||'')?u.side.toLowerCase():'',stay:['1u','8u','7d','30d'].includes(u.stay)?u.stay:''}}
 function inkOn(hex){const c=[1,3,5].map(i=>{const v=parseInt(hex.slice(i,i+2),16)/255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4}),L=.2126*c[0]+.7152*c[1]+.0722*c[2];
   return 1.05/(L+.05)>=(L+.05)/.068?'#ffffff':'#14272b'}
 function uiApply(u){const r=document.documentElement;
@@ -399,6 +436,7 @@ let UI=uiLoad();uiApply(UI);
       <input type="file" id="file-in" accept=".hbk,application/json" hidden>
     </div>
     <form class="stack" id="lock-pw" hidden autocomplete="off">
+      <button class="btn primary" type="button" id="btn-stay" hidden>Verder gaan zonder wachtwoord</button>
       <label class="field">Wachtwoord<input type="password" id="pw" autocomplete="off" required></label>
       <div class="err" id="lock-err" role="alert"></div>
       <button class="btn primary" type="submit" id="btn-unlock">Ontgrendelen</button>
@@ -596,7 +634,7 @@ async function kvDel(k){try{const db=await idb();await new Promise((res,rej)=>{c
 async function kvGet(k){try{const db=await idb();return await new Promise((res,rej)=>{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}catch{return null}}
 function showLock(which){for(const id of ['lock-pick','lock-pw','lock-new'])$('#'+id).hidden=id!==which}
 async function gotFile(text,name,handle,stamp){S.pendingText=text;S.pendingHandle=handle||null;S.pendingStamp=stamp||null;S.fileName=name;
-  $('#lock-file').textContent=name;$('#lock-err').textContent='';$('#pw').value='';showLock('lock-pw');$('#pw').focus();refreshBio()}
+  $('#lock-file').textContent=name;$('#lock-err').textContent='';$('#pw').value='';showLock('lock-pw');$('#pw').focus();refreshBio().then(()=>refreshStay(false))}
 async function pickFile(){
   if(hasFS){try{const [h]=await showOpenFilePicker({types:[{description:'Knip',accept:{'application/json':['.hbk']}}]});
       await readHandle(h)}catch(e){if(e.name!=='AbortError')$('#file-in').click()}}
@@ -608,10 +646,22 @@ async function ensurePending(){if(S.pendingText!=null||!S.pendingHandle)return;c
   if(ok!=='granted')throw new Error('Chrome mag het bestand nog niet openen. Klik opnieuw en kies Toestaan.');
   let f;try{f=await h.getFile()}catch{throw new Error('Het bestand is niet gevonden. Kies het opnieuw via "Ander bestand kiezen".')}
   S.pendingText=await f.text();S.pendingStamp=stampOf(f)}
-function finishUnlock(r,weak){
+const stayDays=()=>UI.stay==='7d'?7:UI.stay==='30d'?30:0;
+function stayArm(){const n=stayDays();if(n&&S.key&&S.salt)kvSet('stay',{key:S.key,salt:toB64(S.salt),iter:S.iter,weak:!!S.weak,until:Date.now()+n*864e5});else kvDel('stay')}
+async function stayUnlock(){const rec=await kvGet('stay');if(!rec||!(rec.until>Date.now())){await kvDel('stay');throw new Error('Je bent op dit apparaat niet meer ingelogd. Vul je wachtwoord in.')}
+  await ensurePending();let env;try{env=JSON.parse(S.pendingText)}catch{env=null}
+  if(!env||env.format!=='huishoudboekje-versleuteld')throw new Error('Dit is geen gegevensbestand van Knip.');
+  let plain;try{if(env.salt!==rec.salt||env.iter!==rec.iter)throw 0;plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:fromB64(env.iv)},rec.key,fromB64(env.data))}catch{throw new Error('Dit bestand opent niet zonder wachtwoord. Vul je wachtwoord in.')}
+  finishUnlock({d:JSON.parse(td.decode(plain)),key:rec.key,salt:fromB64(env.salt),iter:env.iter},!!rec.weak,true)}
+async function refreshStay(auto){const b=$('#btn-stay');if(!b)return;const rec=await kvGet('stay'),ok=!!(rec&&rec.until>Date.now());if(rec&&!ok)kvDel('stay');
+  b.hidden=!ok;if(!ok||S.d)return;$('#btn-unlock').classList.remove('primary');$('#btn-bio').classList.remove('primary');
+  let p='';if(auto&&S.pendingHandle&&S.pendingHandle.queryPermission)try{p=await S.pendingHandle.queryPermission({mode:'readwrite'})}catch{}
+  if(p==='granted'&&!S.d)b.click();else b.focus()}
+function finishUnlock(r,weak,viaStay){
   Object.assign(S,{d:normalize(r.d),key:r.key,salt:r.salt,iter:r.iter,handle:S.pendingHandle,lastText:S.pendingHandle?S.pendingText:null,stamp:S.pendingStamp,conflict:null,force:false,
     pendingText:null,pendingHandle:null,pendingStamp:null,dirty:false,weak,saveState:''});
   if(S.handle)kvSet('last',S.handle);
+  if(!viaStay)stayArm();
   enter()}
 async function unlock(pw){finishUnlock(await openData(S.pendingText,pw),pw.length<12)}
 let BIO=false;
@@ -670,24 +720,40 @@ function normalize(d){
     for(const k of ['year','startBalance','items','birthdays','pot','expected'])delete d[k]}
   d.version=2;d.monthStart??=1;d.categories??=DEFCATS();d.lowBalance??=1500;d.accounts??=[];d.rules??={};
   if(!d.accounts.some(a=>a.kind==='cc'))d.accounts.push({id:'cc',name:'Creditcard',kind:'cc',start:{}});
-  for(const a of d.accounts)a.start??={};
+  for(const a of d.accounts){a.start??={};if(!(a.goal>0)){delete a.goal;delete a.goalBy}else if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(a.goalBy||''))delete a.goalBy}
   for(const y in d.years)normYear(d.years[y]);
   d.birthdayCat??=(d.categories.find(c=>c.type==='expense')||{}).id;return d}
+let UNDO=[],LASTJ=null;
 function enter(){$('#lock').hidden=true;$('#app').hidden=false;
   S.bioOn=false;if(BIO)kvGet('bio').then(r=>{S.bioOn=!!r&&!!S.salt&&r.fileSalt===toB64(S.salt)&&r.iter===S.iter;if(S.d&&S.view==='instellingen')render()});
   const ys=yearsAsc(),b=bmOf(todayStr());
   S.year=S.d.years[b.y]?b.y:ys[ys.length-1];
-  S.month=S.year===b.y?b.m:0;S.view='overzicht';S.period='jaar';S.imp=null;
-  render();armIdle()}
-function lockNow(){clearTimeout(saveTimer);clearTimeout(idleTimer);
+  S.month=S.year===b.y?b.m:0;S.view='overzicht';S.period='jaar';S.imp=null;S.q='';UNDO=[];LASTJ=JSON.stringify(S.d);S.bk='';
+  render();armIdle();bkCheck()}
+function lockNow(){clearTimeout(saveTimer);clearTimeout(idleTimer);UNDO=[];LASTJ=null;
   Object.assign(S,{d:null,key:null,salt:null,handle:null,pendingText:null,dirty:false,imp:null,potOpen:{},lastText:null,stamp:null,conflict:null,force:false,saveAgain:false});CACHE={};
   $('#main').innerHTML='';$('#app').hidden=true;$('#lock').hidden=false;showLock('lock-pick');offerLast()}
 function askPw(h){S.pendingText=null;S.pendingHandle=h;S.pendingStamp=null;S.fileName=h.name;
-  $('#lock-file').textContent=h.name;$('#lock-err').textContent=S.lockMsg;S.lockMsg='';$('#pw').value='';showLock('lock-pw');$('#pw').focus();refreshBio()}
+  $('#lock-file').textContent=h.name;$('#lock-err').textContent=S.lockMsg;S.lockMsg='';$('#pw').value='';showLock('lock-pw');$('#pw').focus();refreshBio().then(()=>refreshStay(true))}
 async function offerLast(){const h=await kvGet('last');const b=$('#btn-last'),ok=!!(h&&h.name);if(!b)return;
   b.hidden=!ok;$('#lock-intro').hidden=ok;$('#btn-open').classList.toggle('primary',!ok);
   if(ok){b.textContent='Verder met '+h.name;b.onclick=()=>askPw(h);if(!S.d&&!$('#lock-pick').hidden)askPw(h)}}
-function changed(){S.dirty=true;S.saveState='bezig';clearTimeout(saveTimer);saveTimer=setTimeout(save,700);scheduleRender()}
+const BKRE=/^knip-reservekopie-\d{4}-\d{2}\.hbk$/;
+async function bkRun(force){const dir=await kvGet('bkdir');S.bkDir=dir?dir.name:'';if(!dir||!S.d)return 'uit';const ym=todayStr().slice(0,7),name=`knip-reservekopie-${ym}.hbk`;
+  try{if(!force&&await kvGet('bkmonth')===ym)return 'ok';
+    let p=dir.queryPermission?await dir.queryPermission({mode:'readwrite'}):'granted';
+    if(p!=='granted'){if(!force)return 'vraag';p=await dir.requestPermission({mode:'readwrite'});if(p!=='granted')return 'vraag'}
+    let has=false;if(!force)try{await dir.getFileHandle(name);has=true}catch{}
+    if(!has){const text=(!force&&S.lastText)||await sealData(),h=await dir.getFileHandle(name,{create:true}),w=await h.createWritable();await w.write(text);await w.close()}
+    const all=[];for await(const n of dir.keys())if(BKRE.test(n))all.push(n);all.sort();for(const n of all.slice(0,-6))try{await dir.removeEntry(n)}catch{}
+    await kvSet('bkmonth',ym);return 'ok'}catch{return 'fout'}}
+function bkCheck(){bkRun(false).then(s=>{S.bk=s;if(S.d&&(s==='vraag'||S.view==='instellingen'))render()})}
+function bkBanner(){return S.bk==='vraag'?`<div class="banner hint"><span>De reservekopie van deze maand is nog niet gemaakt.</span><button class="btn small" data-a="bknow">Nu maken</button></div>`:''}
+function touch(){S.dirty=true;S.saveState='bezig';clearTimeout(saveTimer);saveTimer=setTimeout(save,700)}
+function changed(){const j=JSON.stringify(S.d);if(LASTJ!=null&&j!==LASTJ){UNDO.push(LASTJ);if(UNDO.length>25)UNDO.shift()}LASTJ=j;touch();scheduleRender()}
+function undo(){if(!S.d||!UNDO.length||S.imp)return;LASTJ=UNDO.pop();S.d=normalize(JSON.parse(LASTJ));CACHE={};S.openLine=null;
+  if(!S.d.years[S.year]){const ys=yearsAsc();S.year=ys[ys.length-1]}
+  if($('#dlg').open)$('#dlg').close();S.flash='De laatste wijziging is teruggedraaid.';touch();render()}
 const stampOf=f=>({m:f.lastModified,s:f.size});
 async function diskChange(){
   if(!S.handle||S.lastText==null)return null;
@@ -699,8 +765,8 @@ async function reopen(text){
   const salt=fromB64(env.salt);if(env.iter!==S.iter||salt.length!==S.salt.length||salt.some((v,i)=>v!==S.salt[i]))throw new Error('sleutel');
   return JSON.parse(td.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:fromB64(env.iv)},S.key,fromB64(env.data))))}
 async function loadDisk(c){
-  let d;try{d=await reopen(c.t)}catch{S.lockMsg='Het bestand is op een andere plek gewijzigd en opent niet meer met dit wachtwoord. Ontgrendel opnieuw.';lockNow();return false}
-  clearTimeout(saveTimer);Object.assign(S,{d:normalize(d),lastText:c.t,stamp:c.stamp,conflict:null,force:false,dirty:false,imp:null,openLine:null,saveState:''});CACHE={};
+  let d;try{d=await reopen(c.t)}catch{S.lockMsg='Het bestand is op een andere plek gewijzigd en opent niet meer met dit wachtwoord. Ontgrendel opnieuw.';await kvDel('stay');lockNow();return false}
+  clearTimeout(saveTimer);Object.assign(S,{d:normalize(d),lastText:c.t,stamp:c.stamp,conflict:null,force:false,dirty:false,imp:null,openLine:null,saveState:''});CACHE={};UNDO=[];LASTJ=JSON.stringify(S.d);
   if(!S.d.years[S.year]){const ys=yearsAsc();S.year=ys[ys.length-1]}
   if(S.view==='import')S.view='overzicht';
   if($('#dlg').open)$('#dlg').close();
@@ -738,7 +804,8 @@ function saveHtml(){const s=S.saveState;
   if(s==='bezig')return 'Opslaan…';
   return esc(s||'Alles opgeslagen')}
 function paintSave(){document.querySelectorAll('.savestate').forEach(e=>e.innerHTML=saveHtml())}
-function armIdle(){clearTimeout(idleTimer);idleTimer=setTimeout(async()=>{if(S.d){if(S.dirty&&S.handle)await save();if(!S.dirty)lockNow();else armIdle()}},15*60*1000)}
+function armIdle(){clearTimeout(idleTimer);const m=UI.stay==='1u'?60:UI.stay==='8u'?480:UI.stay?0:15;if(!m)return;
+  idleTimer=setTimeout(async()=>{if(S.d){if(S.dirty&&S.handle)await save();if(!S.dirty)lockNow();else armIdle()}},m*60*1000)}
 addEventListener('beforeunload',e=>{if(S.dirty){e.preventDefault();e.returnValue=''}});
 ['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{if(S.d)armIdle()},{passive:true}));
 const ICON={overzicht:'<path d="M4 13h6V4H4zm0 7h6v-5H4zm10 0h6v-9h-6zm0-16v5h6V4z"/>',maand:'<path d="M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
@@ -749,7 +816,7 @@ const ICON={overzicht:'<path d="M4 13h6V4H4zm0 7h6v-5H4zm10 0h6v-9h-6zm0-16v5h6V
 const VIEWS=[['overzicht','Overzicht','Overzicht'],['maand','Maand','Maand'],['jaar','Jaar','Jaar'],['potjes','Potjes','Potjes'],['spaar','Spaarrekeningen','Sparen'],['cc','Creditcard','Kaart'],['instellingen','Instellingen','Meer']];
 function renderNav(){$('#side').innerHTML=`<div class="logo">Knip<small>${esc(S.year)}</small></div>`+
   VIEWS.map(([v,l,s])=>`<button class="nav" data-a="nav" data-v="${v}" ${S.view===v?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${ICON[v]}</svg><span class="lg">${l}</span><span class="sm">${s}</span></button>`).join('')+
-  `<div class="foot"><button data-a="import" data-t="bank">Afschrift importeren</button><span class="savestate" id="save">${saveHtml()}</span><button data-a="lock">Vergrendelen</button></div>`}
+  `<div class="foot"><button data-a="undo" ${UNDO.length?'':'disabled'}>Ongedaan maken</button><button data-a="import" data-t="bank">Afschrift importeren</button><span class="savestate" id="save">${saveHtml()}</span><button data-a="lock">Vergrendelen</button></div>`}
 let renderQueued=false;
 function scheduleRender(){if(renderQueued)return;renderQueued=true;setTimeout(()=>{renderQueued=false;
   const a=document.activeElement,fk=a&&a.dataset?a.dataset.fk:null,sy=scrollY,sc=$('.scroll'),st=sc?[sc.scrollLeft,sc.scrollTop]:null;
@@ -764,7 +831,8 @@ function render(){if(!S.d)return;CACHE={};renderNav();
       <span class="bbtns"><button class="btn small primary" data-a="cfload">Nieuwste versie laden</button><button class="btn small" data-a="cfkeep">Mijn versie opslaan</button></span></div>`:'')+(S.weak?`<div class="banner">Je wachtwoord is korter dan 12 tekens en daardoor makkelijk te raden.<button class="btn small" data-a="nav" data-v="instellingen">Wachtwoord wijzigen</button></div>`:'')+
     (S.flash?`<div class="flash" role="status">${esc(S.flash)}</div>`:'');S.flash='';
   const body={overzicht:vOverzicht,maand:vMaand,jaar:vJaar,potjes:vPotjes,spaar:vSpaar,cc:vCc,instellingen:vInst,import:vImport}[S.view]();
-  $('#main').innerHTML=banner+body+`<div class="mobile-foot"><span class="savestate">${saveHtml()}</span><button class="btn small" data-a="import" data-t="bank">Afschrift importeren</button><button class="btn small" data-a="lock">Vergrendelen</button></div>`;
+  const extra=(S.view==='overzicht'?bkBanner():'')+(['overzicht','potjes','spaar'].includes(S.view)?shortBanner():'')+(S.view==='potjes'?emptyHint():'');
+  $('#main').innerHTML=banner+extra+body+`<div class="mobile-foot"><span class="savestate">${saveHtml()}</span><button class="btn small" data-a="undo" ${UNDO.length?'':'disabled'}>Ongedaan maken</button><button class="btn small" data-a="import" data-t="bank">Afschrift importeren</button><button class="btn small" data-a="lock">Vergrendelen</button></div>`;
   drawCharts()}
 function vOverzicht(){const T=allTot(),yd=YD(),bal=hasBal();
   const pm=periodMonths(),sm=k=>pm.reduce((s,m)=>s+T[m][k],0);
@@ -863,24 +931,32 @@ function vMaand(){const T=allTot(),m=S.month,t=T[m],L=lines(m),yd=YD(),le=liveEn
     <div class="stat"><div class="l">Nog te betalen</div><div class="v">${fe(t.openE)}</div></div>
     ${hasBal()?`<div class="stat"><div class="l">Saldo eind van de maand</div><div class="v ${t.bal<S.d.lowBalance?'neg':''}">${fe(t.bal)}</div></div>`:le&&m===11?`<div class="stat"><div class="l">Verwacht eind december</div><div class="v">${fe(le.end)}</div></div>`:`<div class="stat"><div class="l">Nog te ontvangen</div><div class="v">${fe(t.openI)}</div></div>`}
   </section>${groups||'<div class="card empty">Geen posten in deze maand met dit filter.</div>'}`}
-function vJaar(){const T=allTot(),yd=YD(),ix=txIdx(S.year);
+function jaarBody(){const T=allTot(),yd=YD(),ix=txIdx(S.year),q=norm(S.q||''),hit=it=>!q||norm(it.name).includes(q);
   const gone=it=>endM(it)<0&&!MND.some((_,m)=>ix[it.id+'|'+m]),goneAll=yd.items.filter(gone);
   const row=it=>{const e=endM(it);return `<tr><td class="nm"><button data-a="edititem" data-id="${esc(it.id)}" title="${esc(it.name+(it.end?', laatste maand '+ymTxt(it.end):''))}">${esc(it.name)}</button></td><td class="c dg"><input inputmode="numeric" value="${it.day||''}" placeholder="${it.day?'':dayOf(it)||''}" data-a="day" data-id="${esc(it.id)}" data-fk="d|${esc(it.id)}" aria-label="Dag van de maand ${esc(it.name)}"></td>${it.amounts.map((a,m)=>m>e?`<td class="ro" title="Gestopt na ${esc(ymTxt(it.end))}">${ix[it.id+'|'+m]?fn(Math.abs(ix[it.id+'|'+m].sum)):'–'}</td>`:`<td class="c ${it.paid[m]&&a!=null?'paid':''}"><input inputmode="decimal" value="${fn(a)}" data-a="amt" data-k="i" data-id="${esc(it.id)}" data-m="${m}" data-fk="g|${esc(it.id)}|${m}" aria-label="${esc(it.name)} ${MAAND[m]}"></td>`).join('')}<td class="t">${fe(sum(effs(it)))}</td></tr>`};
-  const block=c=>{const its=yd.items.filter(i=>i.cat===c.id&&!gone(i)),inc=c.type==='income';
-    const per=MND.map((_,m)=>inc?T[m].inc:(T[m].by[c.id]||0)),bd=!inc&&c.id===bdCat()&&yd.birthdays.length;
+  const block=c=>{const its=yd.items.filter(i=>i.cat===c.id&&!gone(i)&&hit(i)),inc=c.type==='income';
+    const per=q?MND.map((_,m)=>its.reduce((s,i)=>s+(effs(i)[m]||0),0)):MND.map((_,m)=>inc?T[m].inc:(T[m].by[c.id]||0)),bd=!q&&!inc&&c.id===bdCat()&&yd.birthdays.length;
     const bdr=bd?MND.map((_,m)=>yd.birthdays.filter(b=>b.gift&&b.date&&mOf(b.date)===m).reduce((s,b)=>s+(b.amount||0),0)):null;
     if(!its.length&&!bd)return '';
     return `<tr class="cat"><td class="nm"><span class="sw" style="background:${inc?'var(--ink)':catColor(c.id)}"></span>${esc(c.name)}</td><td></td>${per.map(v=>`<td>${fe(v)}</td>`).join('')}<td>${fe(sum(per))}</td></tr>`+
       its.map(row).join('')+(bd?`<tr><td class="nm muted" style="padding:7px 10px 7px 14px">Verjaardagen (via Potjes)</td><td></td>${bdr.map(v=>`<td class="ro">${v?fn(v):''}</td>`).join('')}<td class="t">${fe(sum(bdr))}</td></tr>`:'')};
   const sumrow=(l,f,cls,tot=true)=>`<tr class="sum"><td class="nm">${l}</td><td></td>${T.map(t=>{const v=f(t);return `<td class="${cls&&cls(v)||''}">${fe(v)}</td>`}).join('')}<td>${tot?fe(T.reduce((s,t)=>s+f(t),0)):''}</td></tr>`;
-  return topBar('Jaar',`<span class="muted">Groen is betaald. Afvinken doe je onder Maand. Dag is de dag van afschrijving.</span><button class="btn primary" data-a="additem">Post toevoegen</button>`)+`
-  <div class="scroll"><table class="year"><thead><tr><th class="nm">Post</th><th class="dg" title="Dag van de maand waarop het wordt afgeschreven of bijgeschreven">Dag</th>${MND.map(m=>`<th>${m}</th>`).join('')}<th>Totaal</th></tr></thead><tbody>
+  const n=q?yd.items.filter(i=>!gone(i)&&hit(i)).length:0,qt=esc((S.q||'').trim());let res='';
+  if(q){const oth=q.length<2?[]:yearsAsc().reverse().filter(y=>y!==S.year).map(y=>[y,YD(y).items.filter(hit)]).filter(x=>x[1].length);
+    const txs=q.length<2?[]:yearsAsc().reverse().flatMap(y=>YD(y).tx.filter(t=>norm(t.n||'').includes(q)||norm(t.memo||'').includes(q)).map(t=>[y,t])).slice(0,60);
+    res=`<p class="qsum">${n?`${n} ${n===1?'post':'posten'} in ${esc(S.year)} met "${qt}".`:`Geen post in ${esc(S.year)} met "${qt}".`}</p>`+
+      (oth.length?`<section class="card sec"><div class="cardhead"><h2>In andere jaren</h2><span class="muted">klik op een jaar om erheen te gaan</span></div><div class="qres">${oth.map(([y,its])=>`<div class="qy"><button class="btn small" data-a="goyear" data-y="${esc(y)}">${esc(y)}</button><div>${its.map(i=>`<div class="qi"><span>${esc(i.name)}</span><span class="num">${fe(sum(effs(i,y)))}</span></div>`).join('')}</div></div>`).join('')}</div></section>`:'')+
+      (txs.length?`<section class="card sec"><div class="cardhead"><h2>Transacties</h2><span class="muted">${txs.length===60?'de eerste 60':txs.length+' gevonden'}</span></div><div class="qres"><div>${txs.map(([y,t])=>`<div class="qi"><span>${esc(dayTxt(t.d))} ${esc(t.n||'')}</span><span class="num">${fe(t.a)}</span></div>`).join('')}</div></div></section>`:'')}
+  return (q&&!n?'':`<div class="scroll"><table class="year"><thead><tr><th class="nm">Post</th><th class="dg" title="Dag van de maand waarop het wordt afgeschreven of bijgeschreven">Dag</th>${MND.map(m=>`<th>${m}</th>`).join('')}<th>Totaal</th></tr></thead><tbody>
   ${expCats().map(block).join('')}
-  ${sumrow('Totaal uitgaven',t=>t.exp)}
+  ${q?'':sumrow('Totaal uitgaven',t=>t.exp)}
   ${cats().filter(c=>c.type==='income').map(block).join('')}
-  ${sumrow('Resultaat',t=>t.inc-t.exp,v=>v<0?'neg':'pos')}
-  ${hasBal()?sumrow('Saldo eind van de maand',t=>t.bal,v=>v<S.d.lowBalance?'neg':'',false):''}
-  </tbody></table></div>${goneAll.length?`<p class="fine gone">Gestopt vóór ${esc(S.year)} en daarom niet in de tabel: ${goneAll.map(i=>`<button class="lnk" data-a="edititem" data-id="${esc(i.id)}">${esc(i.name)}</button>`).join(', ')}.</p>`:''}`}
+  ${q?'':sumrow('Resultaat',t=>t.inc-t.exp,v=>v<0?'neg':'pos')}
+  ${!q&&hasBal()?sumrow('Saldo eind van de maand',t=>t.bal,v=>v<S.d.lowBalance?'neg':'',false):''}
+  </tbody></table></div>`)+res+(!q&&goneAll.length?`<p class="fine gone">Gestopt vóór ${esc(S.year)} en daarom niet in de tabel: ${goneAll.map(i=>`<button class="lnk" data-a="edititem" data-id="${esc(i.id)}">${esc(i.name)}</button>`).join(', ')}.</p>`:'')}
+function vJaar(){return topBar('Jaar',`<span class="muted">Groen is betaald. Afvinken doe je onder Maand. Dag is de dag van afschrijving.</span><button class="btn primary" data-a="additem">Post toevoegen</button>`)+`
+  <div class="jtools"><input type="search" id="q" class="in" placeholder="Zoek een post of transactie in alle jaren" value="${esc(S.q||'')}" aria-label="Zoek een post of transactie in alle jaren"><button class="btn" data-a="print">Afdrukken</button></div>
+  <h2 class="ponly">Knip, jaaroverzicht ${esc(S.year)}</h2><div id="jbody">${jaarBody()}</div>`}
 const WD=['zo','ma','di','wo','do','vr','za'];
 const POTKINDS=[['vakantie','Vakanties','Vakantie toevoegen','Nog geen vakantie gepland.'],['uitje','Concerten en uitjes','Concert of uitje toevoegen','Nog geen concert of uitje gepland.']];
 const potKind=p=>p.kind==='uitje'?'uitje':'vakantie', potGroup=p=>p.group||'Overig';
@@ -924,20 +1000,42 @@ function vPotjes(){const yd=YD(),pa=accById(S.d.potAccount),today=todayStr();
       <input class="in bare amt" style="width:100%" inputmode="decimal" value="${fn(e.amount)}" data-a="ex" data-f="amount" data-id="${esc(e.id)}" data-fk="ea|${esc(e.id)}" aria-label="Bedrag">
       <button class="x" data-a="exdel" data-id="${esc(e.id)}" aria-label="Verwijder ${esc(e.name)}">×</button></div>`).join('')}</div>
     <div class="addrow"><button class="btn small" data-a="exadd">Regel toevoegen</button></div></section>`}
+function goalInfo(a){if(!(a.goal>0))return null;const now=accNow(a),left=r2(a.goal-now),g={now,left,pct:Math.max(0,Math.min(100,Math.round(now/a.goal*100))),need:null,proj:null,late:false};
+  if(a.goalBy){const tb=bmOf(todayStr()),n=ymNum(a.goalBy)-(+tb.y*12+tb.m),gy=a.goalBy.slice(0,4);g.late=n<0;if(left>0&&n>=0)g.need=r2(left/Math.max(1,n));
+    if(S.d.years[gy]&&a.start[gy]!=null&&gy>=trackY('spaar'))g.proj=accCalc(a,gy).bal[+a.goalBy.slice(5,7)-1]}
+  return g}
+function goalTxt(a,g){if(g.left<=0)return `Doel gehaald: er staat ${fe(g.now)} en je doel is ${fe(a.goal)}.`;
+  let t=`Nog ${fe(g.left)} te gaan naar ${fe(a.goal)}.`;
+  if(a.goalBy)t+=g.late?` ${ymTxt(a.goalBy)} is al voorbij.`:` Om dat in ${ymTxt(a.goalBy)} te halen is ${fe(g.need)} per maand nodig.`;
+  if(g.proj!=null&&!g.late)t+=g.proj>=a.goal-0.005?` Met je geplande inleg staat er dan ${fe(g.proj)}: genoeg.`:` Met je geplande inleg staat er dan ${fe(g.proj)}: ${fe(a.goal-g.proj)} te weinig.`;
+  return t}
+function potShort(y=S.year){const a=accById(S.d.potAccount);if(!a||a.kind!=='spaar'||y<trackY('spaar'))return null;
+  const c=accCalc(a,y),m=c.bal.findIndex(v=>v<-0.005);if(m<0)return null;
+  return {a,m,short:-c.bal[m],names:[...new Set(YD(y).pot.filter(p=>!p.paid&&potMonth(p,y)===m).map(potGroup))]}}
+function shortBanner(){const s=potShort();if(!s)return '';
+  return `<div class="banner" role="status"><span><b>Op ${esc(s.a.name)} staat in ${MAAND[s.m]} ${esc(S.year)} ${fe(s.short)} te weinig${s.names.length?' voor '+esc(s.names.join(' en ')):''}.</b> Leg meer in of verschuif een uitgave.</span>${S.view==='potjes'?'':`<button class="btn small" data-a="nav" data-v="potjes">Potjes bekijken</button>`}</div>`}
+function emptyHint(){if(YD().pot.length)return '';const o=yearsAsc().filter(y=>y!==S.year&&YD(y).pot.length).sort((a,b)=>Math.abs(a-S.year)-Math.abs(b-S.year))[0];if(!o)return '';
+  const n=new Set(YD(o).pot.map(potGroup)).size;
+  return `<div class="banner hint"><span>In ${esc(S.year)} staan geen potjes. In ${esc(o)} ${n===1?'staat er 1':'staan er '+n}.</span><button class="btn small" data-a="goyear" data-y="${esc(o)}">Naar ${esc(o)}</button></div>`}
 function vSpaar(){const A=accs('spaar'),C=A.map(a=>accCalc(a)),yd=YD();
   const trk=S.year>=trackY('spaar'),tn=sum(A.map(a=>accNow(a))),tend=sum(C.map(c=>c.end)),tdep=sum(C.map(c=>c.depSum));
-  const cards=A.map((a,i)=>{const c=C[i];return `<button class="card acc" data-a="openacc" data-id="${esc(a.id)}" aria-expanded="${S.openAcc===a.id}">
+  const cards=A.map((a,i)=>{const c=C[i],g=goalInfo(a);return `<button class="card acc" data-a="openacc" data-id="${esc(a.id)}" aria-expanded="${S.openAcc===a.id}">
     <div class="nmr"><b>${esc(a.name)}</b><span class="s">nu</span></div><div class="v">${fe(accNow(a))}</div>
     ${trk?`<div class="chart" data-chart="spark" data-id="${esc(a.id)}" role="img" aria-label="Verwacht saldo ${esc(a.name)} per maand"></div>`:''}
-    <div class="s">${trk?`eind ${esc(S.year)} ${fe(c.end)}, inleg ${fe(c.depSum)}`:`inleg in ${esc(S.year)} ${fe(c.depSum)}`}</div></button>`}).join('');
+    <div class="s">${trk?`eind ${esc(S.year)} ${fe(c.end)}, inleg ${fe(c.depSum)}`:`inleg in ${esc(S.year)} ${fe(c.depSum)}`}</div>${g?`<div class="goal"><span class="gbar"><i style="width:${g.pct}%"></i></span><span class="s">${g.pct}% van ${fe0(a.goal)}${a.goalBy?', '+esc(ymTxt(a.goalBy)):''}</span></div>`:''}</button>`}).join('');
   let det='';const a=accById(S.openAcc);
-  if(a&&a.kind==='spaar'){const c=accCalc(a),isPot=S.d.potAccount===a.id,txs=yd.tx.filter(t=>t.src===a.id).sort((x,y)=>x.d<y.d?1:-1);
+  if(a&&a.kind==='spaar'){const c=accCalc(a),isPot=S.d.potAccount===a.id,g=goalInfo(a),gm=[],gt=bmOf(todayStr());
+    for(let i=0;i<60;i++){const v=+gt.y*12+gt.m+i;gm.push(Math.floor(v/12)+'-'+String(v%12+1).padStart(2,'0'))}if(a.goalBy&&!gm.includes(a.goalBy))gm.unshift(a.goalBy);
+    const txs=yd.tx.filter(t=>t.src===a.id).sort((x,y)=>x.d<y.d?1:-1);
     det=`<section class="card sec"><div class="cardhead"><h2>${esc(a.name)}</h2><span class="muted">${c.linked.length?'inleg komt uit: '+esc(c.linked.join(', ')):'nog geen post gekoppeld'}</span></div>
     <div class="inline"><label class="field">Naam<input value="${esc(a.name)}" data-a="accname" data-id="${esc(a.id)}" data-fk="an|${esc(a.id)}"></label>
       <label class="field">${trk&&S.year<bmOf(todayStr()).y?'Saldo eind '+esc(S.year):'Saldo nu op de rekening'}<input class="num" inputmode="decimal" value="${fn(accNow(a))}" data-a="accnow" data-id="${esc(a.id)}" data-fk="as|${esc(a.id)}"></label>
+      <label class="field">Spaardoel (mag leeg blijven)<input class="num" inputmode="decimal" value="${a.goal?fn(a.goal):''}" placeholder="bijvoorbeeld 5.000" data-a="accgoal" data-id="${esc(a.id)}" data-fk="ag|${esc(a.id)}"></label>
+      <label class="field">Halen in<select data-a="accgoalby" data-id="${esc(a.id)}" data-fk="ab|${esc(a.id)}" ${a.goal?'':'disabled'}><option value="">Geen datum</option>${gm.map(v=>`<option value="${v}" ${a.goalBy===v?'selected':''}>${esc(ymTxt(v))}</option>`).join('')}</select></label>
       <label class="check" style="flex:2 1 240px;padding-bottom:9px"><input type="checkbox" ${isPot?'checked':''} data-a="potacc" data-id="${esc(a.id)}">Vakantie en uitjes worden van deze rekening betaald</label>
       <button class="btn" data-a="import" data-t="${esc(a.id)}">Afschrift importeren</button>
       <button class="btn danger" data-a="accdel" data-id="${esc(a.id)}">Rekening verwijderen</button></div>
+    ${g?`<p class="goalline ${g.left>0&&(g.late||(g.proj!=null&&g.proj<a.goal-0.005))?'warn':''}">${esc(goalTxt(a,g))}</p>`:''}
     <p class="fine" style="margin:10px 0 0">Vul het saldo in dat je nu bij de bank ziet; de app rekent vanaf dat bedrag verder met de inleg die nog open staat. Inleg die je na je salaris in december doet, telt voor januari: is die al afgevinkt, dan zit hij al in dit saldo.${trk?'':` Van ${esc(S.year)} is geen saldoverloop bekend; de app houdt het saldo bij vanaf ${esc(trackY('spaar'))}.`} Een post koppel je aan deze rekening via Maand of Jaar: klik op de post en kies bij "Gaat naar rekening" voor ${esc(a.name)}.</p>
     <div class="txwrap" style="margin-top:12px"><table class="plain"><thead><tr><th>Maand</th><th>Inleg</th><th>Losse mutaties</th>${isPot?'<th>Vakantie en uitjes</th>':''}${trk?'<th>Saldo eind</th>':''}</tr></thead><tbody>
     ${MND.map((_,m)=>`<tr><td>${MAAND[m]}</td><td>${c.dep[m]?fe(c.dep[m]):''}</td><td>${c.mut[m]?fe(c.mut[m]):''}</td>${isPot?`<td>${c.pot[m]?'− '+fe(c.pot[m]):''}</td>`:''}${trk?`<td>${fe(c.bal[m])}</td>`:''}</tr>`).join('')}</tbody></table></div>
@@ -1004,6 +1102,9 @@ function vInst(){const ys=yearsAsc(),next=String(+ys[ys.length-1]+1);
     <label class="field">Nieuw wachtwoord (minimaal 12 tekens)<input type="password" name="a" minlength="12" required autocomplete="new-password"></label>
     <label class="field">Herhaal<input type="password" name="b" required autocomplete="new-password"></label>
     <div class="err" id="pw-msg" role="status"></div><button class="btn primary" type="submit">Wachtwoord wijzigen</button></form></section>
+  <section class="card"><h2>Ingelogd blijven</h2><p>Kies hoe lang Knip op dit apparaat open blijft. De keuze geldt alleen voor dit apparaat.</p>
+    <label class="field">Vergrendelen<select data-a="stay">${[['','Na 15 minuten niets doen'],['1u','Na 1 uur niets doen'],['8u','Na 8 uur niets doen'],['7d','Niet: 7 dagen ingelogd blijven, ook na het sluiten van de pagina'],['30d','Niet: 30 dagen ingelogd blijven, ook na het sluiten van de pagina']].map(([v,l])=>`<option value="${v}" ${UI.stay===v?'selected':''}>${l}</option>`).join('')}</select></label>
+    <p class="fine" style="margin:10px 0 0">${stayDays()?`Je blijft ${stayDays()} dagen ingelogd vanaf de laatste keer dat je je wachtwoord of vingerafdruk gebruikte. Iedereen die deze browser op dit apparaat gebruikt, kan in die tijd je cijfers openen. Met de knop Vergrendelen log je meteen uit.`:'Bij 7 of 30 dagen bewaart deze browser de sleutel op dit apparaat. Hij wordt nergens naartoe gestuurd. Kies dat alleen op een apparaat van jezelf.'}</p></section>
   ${BIO?`<section class="card"><h2>Vingerafdruk of gezicht</h2>${S.bioOn?`<p>Op dit apparaat open je Knip met je vingerafdruk of gezicht. Je wachtwoord blijft werken.</p>
     <button class="btn" data-a="biooff">Uitschakelen op dit apparaat</button>`:`<p>Open Knip op dit apparaat met je vingerafdruk of gezicht in plaats van je wachtwoord. Je wachtwoord blijft werken. Vul het hier één keer in.</p>
     <form data-form="bio" style="display:flex;flex-direction:column;gap:12px" autocomplete="off">
@@ -1023,6 +1124,9 @@ function vInst(){const ys=yearsAsc(),next=String(+ys[ys.length-1]+1);
     ${cats().map(c=>`<label class="field">${c.type==='income'?'Inkomsten':'Uitgaven'}<input value="${esc(c.name)}" data-a="catname" data-id="${esc(c.id)}" data-fk="cn|${esc(c.id)}"></label>`).join('')}
     <button class="btn" data-a="catadd">Categorie toevoegen</button></section>
   ${vLook()}
+  <section class="card"><h2>Reservekopie per maand</h2>${!('showDirectoryPicker' in window)?`<p>Deze browser kan niet zelf een kopie in een map zetten. Gebruik hieronder "Versleutelde kopie downloaden".</p>`:S.bkDir?`<p>Staat aan op dit apparaat. Elke maand komt er in de map ${esc(S.bkDir)} een bestand bij met een naam als knip-reservekopie-2027-01.hbk. De laatste zes blijven bewaard. Een kopie open je met het wachtwoord van dat moment.</p>
+    <button class="btn" data-a="bknow">Nu een kopie maken</button><button class="btn" data-a="bkoff">Uitzetten op dit apparaat</button>`:`<p>Knip kan elke maand vanzelf een kopie van je gegevens bewaren, zodat je ook een fout kunt terughalen die je pas later ontdekt. Kies één keer de map, bijvoorbeeld de map waar ${esc(S.fileName||'knip.hbk')} in staat.</p>
+    <button class="btn" data-a="bkpick">Map kiezen</button>`}</section>
   <section class="card"><h2>Bestand</h2><p>${esc(S.fileName||'Nog geen bestand')}. ${S.handle?'Wijzigingen worden automatisch in dit bestand opgeslagen.':'Deze browser kan niet rechtstreeks opslaan. Download het bestand na wijzigingen.'}</p>
     <button class="btn" data-a="download">Versleutelde kopie downloaden</button>
     <button class="btn" data-a="csv">Leesbare kopie van ${esc(S.year)} voor Excel (CSV, niet versleuteld)</button>
@@ -1227,11 +1331,18 @@ function startImport(t){S.imp={target:t||'bank',fileName:'',table:null,rows:null
 document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]');if(!el||!S.d)return;const a=el.dataset.a,id=el.dataset.id,yd=YD();
   if(el.matches('input,select')&&a!=='nav')return;
   switch(a){
-    case 'nav':S.view=el.dataset.v;S.imp=null;render();scrollTo(0,0);break;
+    case 'nav':S.view=el.dataset.v;S.imp=null;S.q='';render();scrollTo(0,0);break;
     case 'theme':uiSet({theme:el.dataset.v});render();break;
     case 'tint':uiSet({side:el.dataset.v});render();break;
-    case 'lock':if(S.dirty&&S.handle)await save();if(S.dirty&&!confirm('Er zijn wijzigingen die nog niet zijn opgeslagen. Toch vergrendelen?'))break;lockNow();break;
+    case 'lock':if(S.dirty&&S.handle)await save();if(S.dirty&&!confirm('Er zijn wijzigingen die nog niet zijn opgeslagen. Toch vergrendelen?'))break;await kvDel('stay');lockNow();break;
     case 'download':download();break;
+    case 'undo':undo();break;
+    case 'bkpick':{let dir;try{dir=await showDirectoryPicker({mode:'readwrite',id:'knip-reservekopie'})}catch{break}
+      await kvSet('bkdir',dir);await kvDel('bkmonth');S.bk=await bkRun(true);S.flash=S.bk==='ok'?`De eerste reservekopie staat in de map ${dir.name}.`:'De map is gekozen, maar het maken van de kopie is niet gelukt.';render();break}
+    case 'bknow':S.bk=await bkRun(true);S.flash=S.bk==='ok'?'De reservekopie van deze maand is gemaakt.':'Het maken van de reservekopie is niet gelukt. Kies de map opnieuw bij Instellingen.';render();break;
+    case 'bkoff':await kvDel('bkdir');await kvDel('bkmonth');S.bk='uit';S.bkDir='';render();break;
+    case 'goyear':S.year=el.dataset.y;S.openCat=S.openLine=null;render();scrollTo(0,0);break;
+    case 'print':{const r=document.documentElement,t=r.dataset.theme;r.dataset.theme='light';addEventListener('afterprint',()=>{r.dataset.theme=t},{once:true});print();break}
     case 'mstep':S.month=Math.min(11,Math.max(0,S.month+ +el.dataset.d));S.openLine=null;render();break;
     case 'gomonth':S.month=+el.dataset.m;S.view='maand';render();scrollTo(0,0);break;
     case 'setperiod':S.period=S.period===el.dataset.m?'jaar':el.dataset.m;S.openCat=null;render();break;
@@ -1284,7 +1395,8 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]'
     case 'impcancel':S.imp=null;S.view='maand';render();break;
     case 'imppage':S.imp.page+=+el.dataset.d;render();scrollTo(0,0);break;
     case 'impapply':applyImport();break}});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.name==='got'){e.preventDefault();e.target.form.querySelector('[data-a=shift]').click();return}
+document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==='z'&&S.d&&!(e.target.matches&&e.target.matches('input,textarea,select'))&&!$('#dlg').open){e.preventDefault();undo();return}
+  if(e.key==='Enter'&&e.target.name==='got'){e.preventDefault();e.target.form.querySelector('[data-a=shift]').click();return}
   if((e.key==='Enter'||e.key===' ')&&e.target.matches('.hit,tr.cat')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}
   if(e.key==='Enter'&&e.target.matches('input[data-a]:not([type=checkbox])'))e.target.blur()});
 document.addEventListener('change',e=>{const el=e.target;if(!el.dataset||!S.d)return;const a=el.dataset.a,id=el.dataset.id,f=el.dataset.f,yd=YD(),I=S.imp;
@@ -1311,8 +1423,11 @@ document.addEventListener('change',e=>{const el=e.target;if(!el.dataset||!S.d)re
     case 'ex':{const x=find(yd.expected,id);if(x)x[f]=val();break}
     case 'txcat':{const t=find(yd.tx,id);if(t){t.cat=el.value||null;if(el.value)S.d.rules['cc|'+norm(t.n)]=el.value}break}
     case 'accname':{const ac=accById(id);if(ac&&el.value.trim())ac.name=el.value.trim();break}
+    case 'accgoal':{const ac=accById(id),v=parseNum(el.value);if(!ac)return;if(v>0)ac.goal=r2(v);else{delete ac.goal;delete ac.goalBy}break}
+    case 'accgoalby':{const ac=accById(id);if(!ac)return;if(el.value)ac.goalBy=el.value;else delete ac.goalBy;break}
     case 'accnow':{const ac=accById(id),v=parseNum(el.value);if(ac&&v!=null){const y=accY(ac);ac.start[y]=r2((ac.start[y]||0)+v-accNow(ac))}break}
     case 'ccday':{const ac=accs('cc')[0],v=parseInt(el.value,10);if(ac)ac.debitDay=v>=1&&v<=31?v:null;break}
+    case 'stay':uiSet({stay:el.value});stayArm();armIdle();render();return;
     case 'mstart':{const v=parseInt(el.value,10);S.d.monthStart=v>=1&&v<=28?v:1;if(I&&I.table)buildImport();break}
     case 'potacc':S.d.potAccount=el.checked?id:null;break;
     case 'low':{const v=parseNum(el.value);if(v!=null)S.d.lowBalance=v;break}
@@ -1321,6 +1436,7 @@ document.addEventListener('change',e=>{const el=e.target;if(!el.dataset||!S.d)re
     default:return}
   changed()});
 document.addEventListener('input',e=>{if(e.target.id==='side-pick')uiSet({side:e.target.value})});
+document.addEventListener('input',e=>{if(e.target.id==='q'&&S.d){S.q=e.target.value;const b=$('#jbody');if(b)b.innerHTML=jaarBody()}});
 document.addEventListener('change',e=>{if(e.target.id==='side-pick'&&S.d)render()});
 document.addEventListener('submit',async e=>{const f=e.target,kind=f.dataset.form;if(!kind)return;e.preventDefault();const yd=YD();
   if(kind==='item'){const fd=new FormData(f),name=String(fd.get('name')).trim();if(!name)return;let it=find(yd.items,f.dataset.id);
@@ -1359,7 +1475,7 @@ document.addEventListener('submit',async e=>{const f=e.target,kind=f.dataset.for
     msg.textContent='Bezig…';
     if(S.handle&&!S.conflict){let c=null;try{c=await diskChange()}catch{}if(c){S.conflict=c;S.saveState='conflict'}}
     if(S.conflict){render();const m1=$('#pw-msg');if(m1)m1.textContent='Het bestand is op een andere plek gewijzigd. Laad eerst de nieuwste versie en wijzig dan het wachtwoord.';return}
-    S.salt=crypto.getRandomValues(new Uint8Array(16));S.iter=ITER;S.key=await deriveKey(a,S.salt,S.iter);S.weak=false;S.dirty=true;await save();
+    S.salt=crypto.getRandomValues(new Uint8Array(16));S.iter=ITER;S.key=await deriveKey(a,S.salt,S.iter);S.weak=false;S.dirty=true;await save();stayArm();
     render();const m2=$('#pw-msg');if(m2){if(S.handle&&S.dirty){m2.textContent='Het wachtwoord is gewijzigd, maar opslaan is niet gelukt.';return}
       const hadBio=S.bioOn;if(BIO){await kvDel('bio');S.bioOn=false;if(hadBio)render()}const m3=$('#pw-msg')||m2;
       m3.style.color='var(--pos)';m3.textContent=(S.handle?'Wachtwoord gewijzigd en bestand opnieuw versleuteld.':'Wachtwoord gewijzigd. Download het bestand om het te bewaren.')+(hadBio?' Schakel de vingerafdruk opnieuw in.':'')}}});
@@ -1379,6 +1495,9 @@ $('#lock').addEventListener('drop',async e=>{e.preventDefault();drop.classList.r
 $('#lock-pw').onsubmit=async e=>{e.preventDefault();const b=$('#btn-unlock');b.disabled=true;b.textContent='Ontgrendelen…';$('#lock-err').textContent='';
   try{await ensurePending();await unlock($('#pw').value);$('#pw').value=''}catch(err){$('#lock-err').textContent=err.message||'Openen is mislukt.'}
   b.disabled=false;b.textContent='Ontgrendelen'};
+$('#btn-stay').onclick=async()=>{const b=$('#btn-stay');b.disabled=true;$('#lock-err').textContent='';
+  try{await stayUnlock()}catch(err){$('#lock-err').textContent=err.message||'Openen is mislukt.'}
+  b.disabled=false};
 $('#btn-bio').onclick=async()=>{const b=$('#btn-bio');b.disabled=true;$('#lock-err').textContent='';
   try{await bioUnlock();$('#pw').value=''}catch(err){$('#lock-err').textContent=err.message||'Openen is mislukt.'}
   b.disabled=false};
@@ -1394,6 +1513,8 @@ $('#lock-new').onsubmit=async e=>{e.preventDefault();const a=$('#npw1').value,b=
   $('#npw1').value=$('#npw2').value='';if(h)kvSet('last',h);enter();await save()};
 if(!window.isSecureContext||!crypto.subtle){$('#lock-pick').innerHTML='<div class="err">Deze browser ondersteunt de versleuteling niet. Open de app in Chrome of Edge.</div>'}
 bioInit().then(()=>{refreshBio();offerLast()});
+if(location.protocol==='https:'||location.hostname==='localhost'){for(const [rel,href] of [['manifest','manifest.webmanifest'],['icon','icon-192.png'],['apple-touch-icon','icon-192.png']]){const l=document.createElement('link');l.rel=rel;l.href=href;document.head.appendChild(l)}
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}
 </script>
 </body>
 </html>
