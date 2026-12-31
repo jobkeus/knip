@@ -566,7 +566,7 @@ table.year tfoot td.nm{z-index:4}
 const UIKEY='knip-weergave';
 function uiLoad(){let u={};try{u=JSON.parse(localStorage.getItem(UIKEY))||{}}catch{}
   return {theme:['light','dark'].includes(u.theme)?u.theme:'auto',side:/^#[0-9a-f]{6}$/i.test(u.side||'')?u.side.toLowerCase():'',stay:['1u','8u','7d','30d'].includes(u.stay)?u.stay:'',shut:Array.isArray(u.shut)?u.shut.filter(x=>typeof x==='string').slice(0,8):[],
-    slim:!!u.slim,msort:u.msort==='dag'?'dag':'',jrond:!!u.jrond,jshut:Array.isArray(u.jshut)?u.jshut.filter(x=>typeof x==='string'&&x.length<60).slice(0,60):[]}}
+    slim:!!u.slim,msort:u.msort==='dag'?'dag':'',jrond:!!u.jrond,jshut:Array.isArray(u.jshut)?u.jshut.filter(x=>typeof x==='string'&&x.length<60).slice(0,60):[],mshut:Array.isArray(u.mshut)?u.mshut.filter(x=>typeof x==='string'&&x.length<60).slice(0,60):[]}}
 function inkOn(hex){const c=[1,3,5].map(i=>{const v=parseInt(hex.slice(i,i+2),16)/255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4}),L=.2126*c[0]+.7152*c[1]+.0722*c[2];
   return 1.05/(L+.05)>=(L+.05)/.068?'#ffffff':'#14272b'}
 function uiApply(u){const r=document.documentElement;r.classList.toggle('slim',!!u.slim);
@@ -635,6 +635,7 @@ const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9 ]+/g,' ').replace(/\
 const mStart=()=>Math.min(28,Math.max(1,parseInt(S.d.monthStart,10)||1));
 function bmOf(d){let y=+d.slice(0,4),m=+d.slice(5,7)-1;if(mStart()>1&&+d.slice(8,10)>=mStart()){m++;if(m>11){m=0;y++}}return {y:String(y),m}}
 const tm=t=>t.m??mOf(t.d);
+const monthNow=y=>{const b=bmOf(todayStr());return y===b.y?b.m:y>b.y?0:11};
 const todayStr=()=>{const n=new Date();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0')};
 function balYear(d){const b=bmOf(d).y,nx=String(+d.slice(0,4)+1),ok=y=>S.d.years[y]&&S.d.years[y].startBalance!=null;return ok(b)?b:(+d.slice(5,7)===12&&ok(nx)?nx:null)}
 const te=new TextEncoder(),td=new TextDecoder(),ITER=600000;
@@ -661,6 +662,9 @@ const YD=(y=S.year)=>S.d.years[y];
 const yearsAsc=()=>Object.keys(S.d.years).sort();
 const cats=()=>S.d.categories, expCats=()=>cats().filter(c=>c.type==='expense');
 const catById=id=>cats().find(c=>c.id===id);
+const CHEV='<svg class="chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const catsBase=()=>[...cats().filter(c=>c.type==='income'),...expCats()];
+const catsOrd=()=>{const b=catsBase(),o=(Array.isArray(S.d.catOrder)?S.d.catOrder:[]).map(id=>b.find(c=>c.id===id)).filter((c,i,a)=>c&&a.indexOf(c)===i);return [...o,...b.filter(c=>!o.includes(c))]};
 const isInc=id=>(catById(id)||{}).type==='income';
 const catColor=id=>{const i=expCats().findIndex(c=>c.id===id);return i>=0&&i<8?`var(--s${i+1})`:'var(--s0)'};
 const bdCat=()=>catById(S.d.birthdayCat)?S.d.birthdayCat:(expCats()[0]||{}).id;
@@ -898,6 +902,7 @@ function normalize(d){
     for(const k of ['year','startBalance','items','birthdays','pot','expected'])delete d[k]}
   d.version=2;d.monthStart??=1;d.categories??=DEFCATS();d.lowBalance??=1500;d.accounts??=[];d.rules??={};
   if(!d.accounts.some(a=>a.kind==='cc'))d.accounts.push({id:'cc',name:'Creditcard',kind:'cc',start:{}});
+  if(Array.isArray(d.catOrder)){d.catOrder=d.catOrder.filter((k,i,a)=>a.indexOf(k)===i&&d.categories.some(c=>c.id===k));if(!d.catOrder.length)delete d.catOrder}else delete d.catOrder;
   for(const a of d.accounts){a.start??={};if(!(a.goal>0)){delete a.goal;delete a.goalBy}else if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(a.goalBy||''))delete a.goalBy}
   for(const y in d.years)normYear(d.years[y]);
   d.birthdayCat??=(d.categories.find(c=>c.type==='expense')||{}).id;return d}
@@ -906,7 +911,7 @@ function enter(){$('#lock').hidden=true;$('#app').hidden=false;
   S.bioOn=false;if(BIO)kvGet('bio').then(r=>{S.bioOn=!!r&&!!S.salt&&r.fileSalt===toB64(S.salt)&&r.iter===S.iter;if(S.d&&S.view==='instellingen')render()});
   const ys=yearsAsc(),b=bmOf(todayStr());
   S.year=S.d.years[b.y]?b.y:ys[ys.length-1];
-  S.month=S.year===b.y?b.m:0;S.view='overzicht';S.period='jaar';S.imp=null;S.q='';UNDO=[];LASTJ=JSON.stringify(S.d);S.bk='';
+  S.month=monthNow(S.year);S.view='overzicht';S.period='jaar';S.imp=null;S.q='';UNDO=[];LASTJ=JSON.stringify(S.d);S.bk='';
   render();armIdle();bkCheck()}
 function lockNow(){clearTimeout(saveTimer);clearTimeout(idleTimer);UNDO=[];LASTJ=null;
   Object.assign(S,{d:null,key:null,salt:null,handle:null,pendingText:null,dirty:false,imp:null,potOpen:{},lastText:null,sessText:null,fromSess:false,stamp:null,conflict:null,force:false,saveAgain:false});CACHE={};
@@ -930,16 +935,20 @@ function bkCheck(){bkRun(false).then(s=>{S.bk=s;if(S.d&&(s==='vraag'||S.view==='
 function bkBanner(){return S.bk==='vraag'?`<div class="banner hint"><span>De reservekopie van deze maand is nog niet gemaakt.</span><button class="btn small" data-a="bknow">Nu maken</button></div>`:''}
 const grip=(kind,id,name)=>`<span class="grip" data-grip="${kind}" data-id="${esc(id)}" data-fk="gr|${esc(id)}" tabindex="0" role="button" title="Sleep om de volgorde te wijzigen" aria-label="Volgorde van ${esc(name)} wijzigen: sleep, of gebruik de pijltjestoetsen"><svg viewBox="0 0 8 14" width="8" height="14" aria-hidden="true"><circle cx="2" cy="2" r="1.4"/><circle cx="6" cy="2" r="1.4"/><circle cx="2" cy="7" r="1.4"/><circle cx="6" cy="7" r="1.4"/><circle cx="2" cy="12" r="1.4"/><circle cx="6" cy="12" r="1.4"/></svg></span>`;
 let DRAG=null,NOCLICK=0;
-function gripSet(g){const kind=g.dataset.grip,acc=kind==='acc',pot=kind==='pot',el=g.closest(acc?'.acc':pot?'[data-blk]':'tr');
-  return {kind,acc,el,list:()=>[...el.parentNode.children].filter(x=>acc?x.matches('.acc'):pot?!!x.dataset.blk:x.dataset.row&&x.dataset.cat===el.dataset.cat),ids:L=>L.map(x=>x.dataset.blk||x.dataset.row||x.dataset.id)}}
-function orderApply(kind,ids){if(kind==='pot'){ids=ids.filter(k=>POTBLK.includes(k));if(ids.join()===potOrder().join()){scheduleRender();return}S.d.potOrder=ids;changed();return}
+function gripSet(g){const kind=g.dataset.grip,acc=kind==='acc',pot=kind==='pot'||kind==='cat',el=g.closest(acc?'.acc':pot?'[data-blk]':'tr');
+  return {kind,acc,blk:pot,el,list:()=>[...el.parentNode.children].filter(x=>acc?x.matches('.acc'):pot?!!x.dataset.blk:x.dataset.row&&x.dataset.cat===el.dataset.cat),ids:L=>L.map(x=>x.dataset.blk||x.dataset.row||x.dataset.id)}}
+function orderApply(kind,ids){
+  if(kind==='cat'){const full=catsOrd().map(c=>c.id),base=catsBase().map(c=>c.id),set=new Set(ids);let k=0;const out=full.map(x=>set.has(x)?ids[k++]:x);
+    if(out.some(x=>!full.includes(x))||out.every((x,i)=>x===full[i])){scheduleRender();return}
+    if(out.every((x,i)=>x===base[i]))delete S.d.catOrder;else S.d.catOrder=out;changed();return}
+  if(kind==='pot'){ids=ids.filter(k=>POTBLK.includes(k));if(ids.join()===potOrder().join()){scheduleRender();return}S.d.potOrder=ids;changed();return}
   const acc=kind==='acc',arr=acc?S.d.accounts:YD().items,set=new Set(ids),by=new Map(arr.map(x=>[x.id,x]));let k=0;
   const out=arr.map(x=>set.has(x.id)?by.get(ids[k++]):x);if(out.some(x=>!x)||!out.some((x,i)=>x!==arr[i])){scheduleRender();return}
   if(acc)S.d.accounts=out;else YD().items=out;changed()}
-function dragGo(d){d.go=true;if(d.kind!=='pot')return;const w=d.el.parentNode,t0=d.el.getBoundingClientRect().top;d.sy0=scrollY;d.wrap=w;
+function dragGo(d){d.go=true;if(!d.blk)return;const w=d.el.parentNode,t0=d.el.getBoundingClientRect().top;d.sy0=scrollY;d.wrap=w;
   w.style.minHeight=w.offsetHeight+'px';document.documentElement.classList.add('dragblk');w.style.paddingTop=Math.max(0,t0-d.el.getBoundingClientRect().top)+'px'}
 function dragStep(){const d=DRAG;if(!d||!d.el.isConnected)return;const L=d.list(),i=L.indexOf(d.el);let j;
-  if(d.kind==='pot'){const mid=c=>{const r=c.getBoundingClientRect();return (r.top+r.bottom)/2};j=i;while(j<L.length-1&&d.y>mid(L[j+1]))j++;if(j===i)while(j>0&&d.y<mid(L[j-1]))j--;if(j===i)return}
+  if(d.blk){const mid=c=>{const r=c.getBoundingClientRect();return (r.top+r.bottom)/2};j=i;while(j<L.length-1&&d.y>mid(L[j+1]))j++;if(j===i)while(j>0&&d.y<mid(L[j-1]))j--;if(j===i)return}
   else j=L.findIndex(c=>{if(c===d.el)return false;const r=c.getBoundingClientRect();return d.y>=r.top&&d.y<=r.bottom&&(!d.acc||(d.x>=r.left&&d.x<=r.right))});
   if(j<0)return;if(j>i)for(let k=i+1;k<=j;k++)d.el.before(L[k]);else for(let k=i-1;k>=j;k--)d.el.after(L[k]);d.moved=true}
 function dragTick(){const d=DRAG;if(!d)return;if(!d.el.isConnected){dragEnd(null,true);return}const sc=d.acc?null:d.el.closest('.scroll'),r=sc?sc.getBoundingClientRect():{top:0,bottom:innerHeight};
@@ -958,7 +967,7 @@ addEventListener('pointerup',e=>dragEnd(e,false));addEventListener('pointercance
 function touch(){S.dirty=true;S.saveState='bezig';clearTimeout(saveTimer);saveTimer=setTimeout(save,700)}
 function changed(){const j=JSON.stringify(S.d);if(LASTJ!=null&&j!==LASTJ){UNDO.push(LASTJ);if(UNDO.length>25)UNDO.shift()}LASTJ=j;touch();scheduleRender()}
 function undo(){if(!S.d||!UNDO.length||S.imp)return;LASTJ=UNDO.pop();S.d=normalize(JSON.parse(LASTJ));CACHE={};S.openLine=null;
-  if(!S.d.years[S.year]){const ys=yearsAsc();S.year=ys[ys.length-1]}
+  if(!S.d.years[S.year]){const ys=yearsAsc();S.year=ys[ys.length-1];S.month=monthNow(S.year)}
   if($('#dlg').open)$('#dlg').close();S.flash='De laatste wijziging is teruggedraaid.';touch();render()}
 const stampOf=f=>({m:f.lastModified,s:f.size});
 async function diskChange(){
@@ -974,7 +983,7 @@ async function reopen(text){
 async function loadDisk(c){
   let d;try{d=await reopen(c.t)}catch{S.lockMsg='Het bestand is op een andere plek gewijzigd en opent niet meer met dit wachtwoord. Ontgrendel opnieuw.';await kvDel('stay');lockNow();return false}
   clearTimeout(saveTimer);Object.assign(S,{d:normalize(d),lastText:c.t,stamp:c.stamp,conflict:null,force:false,dirty:false,imp:null,openLine:null,saveState:''});CACHE={};UNDO=[];LASTJ=JSON.stringify(S.d);
-  if(!S.d.years[S.year]){const ys=yearsAsc();S.year=ys[ys.length-1]}
+  if(!S.d.years[S.year]){const ys=yearsAsc();S.year=ys[ys.length-1];S.month=monthNow(S.year)}
   if(S.view==='import')S.view='overzicht';
   if($('#dlg').open)$('#dlg').close();
   return true}
@@ -1121,7 +1130,7 @@ function vOverzicht(){const T=allTot(),yd=YD(),bal=hasBal();
 const keyRow=tick=>`<div class="keyrow">${expCats().map(c=>`<span><i style="background:${catColor(c.id)}"></i>${esc(c.name)}</span>`).join('')}${tick?`<span><i class="tick"></i>${tick}</span>`:''}</div>`;
 function vMaand(){const T=allTot(),m=S.month,t=T[m],L=lines(m),yd=YD(),le=liveEnd();
   const f=S.filter,show=l=>f==='alles'||(f==='open')===!l.paid,byDay=UI.msort==='dag';
-  const order=[...cats().filter(c=>c.type==='income'),...expCats()];
+  const order=catsOrd();
   const row=(l,c,dc)=>{const key=l.id+'|'+m,isOpen=S.openLine===key,li=l.k==='i'?find(yd.items,l.id):null,tg=li?tagOf(li,m):null,dy=li?dayOf(li):null,inc=c.type==='income',fl=dc!=null;
     const prog=l.k==='i'&&l.variabel&&!l.paid&&l.spent>0?`<div class="fine">${fe(l.spent)} van ${fe(l.budget??0)} uitgegeven</div><div class="prog"><i style="width:${Math.min(100,l.budget?l.spent/l.budget*100:100)}%"></i></div>`:'';
     const sub=isOpen?`<div class="sublist">${yd.tx.filter(x=>x.src==='bank'&&x.item===l.id&&tm(x)===m).sort((a,b)=>a.d<b.d?-1:1).map(x=>`<div><span class="num">${fmtDay(x.d)}</span><span title="${esc(x.memo||'')}">${esc(x.n)}</span><span class="num">${fe(x.a)}</span><button class="x" data-a="txdel" data-id="${esc(x.id)}" aria-label="Verwijder afschrijving">×</button></div>`).join('')}</div>`:'';
@@ -1135,11 +1144,11 @@ function vMaand(){const T=allTot(),m=S.month,t=T[m],L=lines(m),yd=YD(),le=liveEn
     const rows=dated.map(x=>{const pre=!line&&x.d>=td?(line=true,mark):'',dc=x.d===prev?'':fmtDay(x.d);prev=x.d;return pre+row(x.l,cOf(x.l.cat),dc)}).join('')+(line?'':mark);
     body=(dated.length?`<section class="card group"><div class="ghead"><h3>Op datum</h3><span class="open">${dated.length} ${dated.length===1?'post':'posten'}</span></div>${rows}</section>`:'')+
       (nod.length?`<section class="card group"><div class="ghead"><h3>Zonder dag</h3><span class="open">budgetten en posten waar nog geen dag bij staat</span></div>${nod.map(x=>row(x.l,cOf(x.l.cat),'')).join('')}</section>`:'')}
-  else body=order.map(c=>{const all=L.filter(l=>l.cat===c.id),ls=all.filter(show);if(!ls.length)return '';
-    const tot=all.reduce((s,l)=>s+l.amount,0),open=all.reduce((s,l)=>s+l.amount-l.done,0);
-    return `<section class="card group"><div class="ghead"><span class="dot" style="background:${c.type==='income'?'var(--ink)':catColor(c.id)}"></span><h3>${esc(c.name)}</h3>
+  else{body=order.map(c=>{const all=L.filter(l=>l.cat===c.id),ls=all.filter(show);if(!ls.length)return '';
+    const tot=all.reduce((s,l)=>s+l.amount,0),open=all.reduce((s,l)=>s+l.amount-l.done,0),shut=UI.mshut.includes(c.id);
+    return `<section class="card group${shut?' shut':''}" data-blk="${esc(c.id)}"><div class="ghead">${grip('cat',c.id,c.name)}<h3><button class="gtog" data-a="mcat" data-id="${esc(c.id)}" data-fk="mc|${esc(c.id)}" aria-expanded="${!shut}">${CHEV}<span class="dot" style="background:${c.type==='income'?'var(--ink)':catColor(c.id)}"></span>${esc(c.name)}</button></h3>
       <span class="open">${open>0.004?fe(open)+' open':'alles afgevinkt'}</span><b class="num">${fe(tot)}</b></div>
-      ${ls.map(l=>row(l,c,null)).join('')}</section>`}).join('');
+      ${shut?'':ls.map(l=>row(l,c,null)).join('')}</section>`}).join('');if(body)body=`<div class="potblks">${body}</div>`}
   return topBar('Maand',`<div class="stepper"><button class="btn small" data-a="mstep" data-d="-1" aria-label="Vorige maand" ${m===0?'disabled':''}>‹</button><div class="m">${MAAND[m]} ${esc(S.year)}</div><button class="btn small" data-a="mstep" data-d="1" aria-label="Volgende maand" ${m===11?'disabled':''}>›</button></div>
     <div class="seg-ctl" role="group" aria-label="Filter">${[['alles','Alles'],['open','Open'],['betaald','Betaald']].map(([v,l])=>`<button data-a="filter" data-v="${v}" aria-pressed="${f===v}">${l}</button>`).join('')}</div>
     <button class="btn tog" data-a="msort" aria-pressed="${byDay}">Op datum</button>
@@ -1159,7 +1168,7 @@ function jaarBody(){const T=allTot(),yd=YD(),ix=txIdx(S.year),q=norm(S.q||''),hi
     const per=q?MND.map((_,m)=>its.reduce((s,i)=>s+(effs(i)[m]||0),0)):MND.map((_,m)=>inc?T[m].inc:(T[m].by[c.id]||0)),bd=!q&&!inc&&c.id===bdCat()&&yd.birthdays.length;
     const bdr=bd?MND.map((_,m)=>yd.birthdays.filter(b=>b.gift&&b.date&&mOf(b.date)===m).reduce((s,b)=>s+(b.amount||0),0)):null;
     if(!its.length&&!bd)return '';
-    return `<tr class="cat"><td class="nm"><button class="jtog" data-a="jcat" data-id="${esc(c.id)}" data-fk="jc|${esc(c.id)}" aria-expanded="${!shut(c)}" ${q?'disabled':''}><svg class="chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sw" style="background:${inc?'var(--ink)':catColor(c.id)}"></span>${esc(c.name)}</button></td><td></td>${per.map(v=>`<td>${nf(v)}</td>`).join('')}<td>${nf(sum(per))}</td></tr>`+
+    return `<tr class="cat"><td class="nm"><button class="jtog" data-a="jcat" data-id="${esc(c.id)}" data-fk="jc|${esc(c.id)}" aria-expanded="${!shut(c)}" ${q?'disabled':''}>${CHEV}<span class="sw" style="background:${inc?'var(--ink)':catColor(c.id)}"></span>${esc(c.name)}</button></td><td></td>${per.map(v=>`<td>${nf(v)}</td>`).join('')}<td>${nf(sum(per))}</td></tr>`+
       (shut(c)?'':its.map(row).join('')+(bd?`<tr><td class="nm muted" style="padding:7px 10px 7px 14px">Verjaardagen (via Potjes)</td><td></td>${bdr.map(v=>`<td class="ro">${v?nf(v):''}</td>`).join('')}<td class="t">${nf(sum(bdr))}</td></tr>`:''))};
   const sumrow=(l,f,cls,tot=true,k='')=>`<tr class="sum ${k}"><td class="nm">${l}</td><td></td>${T.map(t=>{const v=f(t);return `<td class="${cls&&cls(v)||''}">${nf(v)}</td>`}).join('')}<td>${tot?nf(T.reduce((s,t)=>s+f(t),0)):''}</td></tr>`;
   const n=q?yd.items.filter(i=>!gone(i)&&hit(i)).length:0,qt=esc((S.q||'').trim());let res='';
@@ -1169,9 +1178,9 @@ function jaarBody(){const T=allTot(),yd=YD(),ix=txIdx(S.year),q=norm(S.q||''),hi
       (oth.length?`<section class="card sec"><div class="cardhead"><h2>In andere jaren</h2><span class="muted">klik op een jaar om erheen te gaan</span></div><div class="qres">${oth.map(([y,its])=>`<div class="qy"><button class="btn small" data-a="goyear" data-y="${esc(y)}">${esc(y)}</button><div>${its.map(i=>`<div class="qi"><span>${esc(i.name)}</span><span class="num">${fe(sum(effs(i,y)))}</span></div>`).join('')}</div></div>`).join('')}</div></section>`:'')+
       (txs.length?`<section class="card sec"><div class="cardhead"><h2>Transacties</h2><span class="muted">${txs.length===60?'de eerste 60':txs.length+' gevonden'}</span></div><div class="qres"><div>${txs.map(([y,t])=>`<div class="qi"><span>${esc(dayTxt(t.d))} ${esc(t.n||'')}</span><span class="num">${fe(t.a)}</span></div>`).join('')}</div></div></section>`:'')}
   return (q&&!n?'':`<div class="scroll"><table class="year${rd?' rd':''}"><thead><tr><th class="nm">Post</th><th class="dg" title="Dag van de maand waarop het wordt afgeschreven of bijgeschreven">Dag</th>${MND.map(m=>`<th>${m}</th>`).join('')}<th>Totaal</th></tr></thead><tbody>
-  ${expCats().map(block).join('')}
+  ${catsOrd().filter(c=>c.type==='expense').map(block).join('')}
   ${q?'':sumrow('Totaal uitgaven',t=>t.exp)}
-  ${cats().filter(c=>c.type==='income').map(block).join('')}
+  ${catsOrd().filter(c=>c.type==='income').map(block).join('')}
   </tbody>${q?'':`<tfoot>${sumrow('Resultaat',t=>t.inc-t.exp,v=>v<0?'neg':'pos',true,hasBal()?'s2':'')}${hasBal()?sumrow('Saldo eind van de maand',t=>t.bal,v=>v<S.d.lowBalance?'neg':'',false):''}</tfoot>`}</table></div>`)+res+(!q&&goneAll.length?`<p class="fine gone">Gestopt vóór ${esc(S.year)} en daarom niet in de tabel: ${goneAll.map(i=>`<button class="lnk" data-a="edititem" data-id="${esc(i.id)}">${esc(i.name)}</button>`).join(', ')}.</p>`:'')}
 function vJaar(){const anyOpen=cats().some(c=>!UI.jshut.includes(c.id));
   return topBar('Jaar',`<button class="btn primary" data-a="additem">Post toevoegen</button>`)+`
@@ -1185,7 +1194,7 @@ const potKind=p=>p.kind==='uitje'?'uitje':'vakantie', potGroup=p=>p.group||'Over
 const POTBLK=['vakantie','uitje','verjaardagen','verwacht'];
 const potOrder=()=>{const o=(Array.isArray(S.d.potOrder)?S.d.potOrder:[]).filter((k,i,a)=>POTBLK.includes(k)&&a.indexOf(k)===i);return [...o,...POTBLK.filter(k=>!o.includes(k))]};
 const blkShut=k=>Array.isArray(UI.shut)&&UI.shut.includes(k);
-const blk=(k,cls,title,sub,total,body)=>{const shut=blkShut(k);return `<section class="card group ${cls}${shut?' shut':''}" data-blk="${k}"><div class="ghead">${grip('pot',k,title)}<h3><button class="gtog" data-a="blk" data-k="${k}" data-fk="bk|${k}" aria-expanded="${!shut}"><svg class="chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>${title}</button></h3>${sub?`<span class="open">${sub}</span>`:''}<b class="num">${total}</b></div>${shut?'':body}</section>`};
+const blk=(k,cls,title,sub,total,body)=>{const shut=blkShut(k);return `<section class="card group ${cls}${shut?' shut':''}" data-blk="${k}"><div class="ghead">${grip('pot',k,title)}<h3><button class="gtog" data-a="blk" data-k="${k}" data-fk="bk|${k}" aria-expanded="${!shut}">${CHEV}${title}</button></h3>${sub?`<span class="open">${sub}</span>`:''}<b class="num">${total}</b></div>${shut?'':body}</section>`};
 function vPotjes(){const yd=YD(),pa=accById(S.d.potAccount),today=todayStr();
   const potRow=p=>`<div class="prow ${p.paid?'paid':''}">
       <input type="checkbox" class="chk" ${p.paid?'checked':''} data-a="pot" data-f="paid" data-id="${esc(p.id)}" data-fk="pp|${esc(p.id)}" aria-label="${esc(p.name)} betaald">
@@ -1196,7 +1205,7 @@ function vPotjes(){const yd=YD(),pa=accById(S.d.potAccount),today=todayStr();
       ${p.note?`<div class="note">${esc(p.note)}</div>`:''}</div>`;
   const sect=([kind,title,addLbl,none])=>{const rows=yd.pot.filter(p=>potKind(p)===kind),groups=[...new Set(rows.map(potGroup))];
     const body=groups.map(g=>{const ps=rows.filter(p=>potGroup(p)===g),tot=sum(ps.map(p=>p.amount)),open=sum(ps.filter(p=>!p.paid).map(p=>p.amount)),isOpen=!!S.potOpen[g];
-      return `<button class="pgrp" data-a="potopen" data-g="${esc(g)}" aria-expanded="${isOpen}"><svg class="chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><b>${esc(g)}</b><span class="st">${open>0.004?'nog '+fe(open)+' te betalen':'alles betaald'}</span><span class="tot">${fe(tot)}</span></button>`+
+      return `<button class="pgrp" data-a="potopen" data-g="${esc(g)}" aria-expanded="${isOpen}">${CHEV}<b>${esc(g)}</b><span class="st">${open>0.004?'nog '+fe(open)+' te betalen':'alles betaald'}</span><span class="tot">${fe(tot)}</span></button>`+
         (isOpen?`<div class="pbody"><div class="pgbar"><label class="field">Naam<input value="${esc(g)}" data-a="potgname" data-g="${esc(g)}" data-fk="pg|${esc(g)}"></label><button class="btn small danger" data-a="potgdel" data-g="${esc(g)}">Verwijderen</button></div>
           <div class="rows">${ps.map(potRow).join('')}</div><div class="addrow"><button class="btn small" data-a="potadd" data-g="${esc(g)}">Regel toevoegen</button></div></div>`:'')}).join('');
     const left=sum(rows.filter(p=>!p.paid).map(p=>p.amount));
@@ -1572,16 +1581,17 @@ document.addEventListener('click',async e=>{if(e.target.closest('[data-grip]')||
       await kvSet('bkdir',dir);await kvDel('bkmonth');S.bk=await bkRun(true);S.flash=S.bk==='ok'?`De eerste reservekopie staat in de map ${dir.name}.`:'De map is gekozen, maar het maken van de kopie is niet gelukt.';render();break}
     case 'bknow':S.bk=await bkRun(true);S.flash=S.bk==='ok'?'De reservekopie van deze maand is gemaakt.':'Het maken van de reservekopie is niet gelukt. Kies de map opnieuw bij Instellingen.';render();break;
     case 'bkoff':await kvDel('bkdir');await kvDel('bkmonth');S.bk='uit';S.bkDir='';render();break;
-    case 'goyear':S.year=el.dataset.y;S.openCat=S.openLine=null;render();scrollTo(0,0);break;
+    case 'goyear':S.year=el.dataset.y;S.month=monthNow(S.year);S.openCat=S.openLine=null;render();scrollTo(0,0);break;
     case 'print':{const r=document.documentElement,t=r.dataset.theme;r.dataset.theme='light';addEventListener('afterprint',()=>{r.dataset.theme=t},{once:true});print();break}
     case 'mstep':S.month=Math.min(11,Math.max(0,S.month+ +el.dataset.d));S.openLine=null;render();break;
     case 'gomonth':S.month=+el.dataset.m;S.view='maand';render();scrollTo(0,0);break;
     case 'setperiod':S.period=S.period===el.dataset.m?'jaar':el.dataset.m;S.openCat=null;render();break;
-    case 'setyear':S.year=el.dataset.m;S.period='jaar';S.openCat=null;render();scrollTo(0,0);break;
+    case 'setyear':S.year=el.dataset.m;S.month=monthNow(S.year);S.period='jaar';S.openCat=S.openLine=null;render();scrollTo(0,0);break;
     case 'filter':S.filter=el.dataset.v;render();break;
     case 'slim':uiSet({slim:!UI.slim});render();break;
     case 'msort':uiSet({msort:UI.msort==='dag'?'':'dag'});S.openLine=null;render();break;
     case 'jrond':uiSet({jrond:!UI.jrond});render();break;
+    case 'mcat':{const s=new Set(UI.mshut);if(!s.delete(id))s.add(id);uiSet({mshut:[...s]});scheduleRender();break}
     case 'jcat':{const s=new Set(UI.jshut);if(s.has(id))s.delete(id);else s.add(id);uiSet({jshut:[...s]});scheduleRender();break}
     case 'jall':{const all=cats().map(c=>c.id);uiSet({jshut:all.some(c=>!UI.jshut.includes(c))?all:[]});render();break}
     case 'opencat':S.openCat=S.openCat===id?null:id;render();break;
@@ -1628,7 +1638,7 @@ document.addEventListener('click',async e=>{if(e.target.closest('[data-grip]')||
       S.d.years[ny]=normYear({startBalance:hasBal()?T[11].bal:0,items:yd.items.filter(i=>!i.end||i.end.slice(0,4)>=ny).map(i=>({...i,id:uid(),amounts:[...i.amounts],paid:MND.map(()=>false)})),
         birthdays:yd.birthdays.map(b=>({...b,id:uid(),date:b.date?ny+b.date.slice(4):b.date,paid:false})),pot:[],expected:[],tx:[]});
       for(const a of accs('spaar'))a.start[ny]=accCalc(a).end;for(const a of accs('cc'))a.start[ny]=ccCalc().now;
-      S.year=ny;S.month=0;S.view='overzicht';changed();scrollTo(0,0);break}
+      S.year=ny;S.month=monthNow(ny);S.view='overzicht';changed();scrollTo(0,0);break}
     case 'csv':exportCsv();break;
     case 'import':startImport(el.dataset.t);break;
     case 'impfile':$('#csv-in').click();break;
@@ -1638,7 +1648,7 @@ document.addEventListener('click',async e=>{if(e.target.closest('[data-grip]')||
 document.addEventListener('keydown',e=>{if(DRAG&&e.key==='Escape'){dragEnd(null,true);return}
   if(S.d&&e.target.matches&&e.target.matches('[data-grip]')&&/^Arrow/.test(e.key)){e.preventDefault();const o=gripSet(e.target),L=o.list(),i=L.indexOf(o.el),j=i+(e.key==='ArrowUp'||e.key==='ArrowLeft'?-1:1);
     if(j<0||j>=L.length)return;const ids=o.ids(L);[ids[i],ids[j]]=[ids[j],ids[i]];orderApply(o.kind,ids);
-    if(o.kind==='pot'){const fk=e.target.dataset.fk;setTimeout(()=>{const g=document.querySelector(`[data-fk="${fk}"]`);if(g)g.scrollIntoView({block:'nearest'})},0)}return}
+    if(o.blk){const fk=e.target.dataset.fk;setTimeout(()=>{const g=document.querySelector(`[data-fk="${fk}"]`);if(g)g.scrollIntoView({block:'nearest'})},0)}return}
   if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==='z'&&S.d&&!(e.target.matches&&e.target.matches('input,textarea,select'))&&!$('#dlg').open){e.preventDefault();undo();return}
   if(e.key==='Enter'&&e.target.name==='got'){e.preventDefault();e.target.form.querySelector('[data-a=shift]').click();return}
   if((e.key==='Enter'||e.key===' ')&&e.target.matches('.hit,tr.cat')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}
@@ -1647,7 +1657,7 @@ document.addEventListener('change',e=>{const el=e.target;if(!el.dataset||!S.d)re
   const val=()=>el.type==='checkbox'?el.checked:f==='amount'?(parseNum(el.value)??0):f==='month'?+el.value:f==='date'?(el.value||null):el.value.trim();
   switch(a){
     case 'period':S.period=el.value;S.openCat=null;render();return;
-    case 'year':S.year=el.value;S.openCat=S.openLine=null;S.period='jaar';render();return;
+    case 'year':S.year=el.value;S.month=monthNow(S.year);S.openCat=S.openLine=null;S.period='jaar';render();return;
     case 'imptarget':I.target=el.value;if(I.table)buildImport();render();return;
     case 'impflip':I.flip=el.checked;buildImport();render();return;
     case 'impmap':I.map={...(I.map||{}),[el.dataset.k]:+el.value};buildImport();render();return;
