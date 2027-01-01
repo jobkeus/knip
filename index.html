@@ -11,13 +11,13 @@
 :root{color-scheme:light;
   --bg:#edf1f0;--card:#ffffff;--ink:#14272b;--ink2:#55696e;--line:#d9e1e0;--soft:#f4f7f6;
   --brand:#0f4c5c;--brand-ink:#ffffff;--pos:#0b6b2c;--neg:#b3261e;--paid:#e2f3e7;--warn-bg:#fff3d1;--warn-ink:#6b4a00;
-  --s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--s6:#008a17;--s7:#6a4ce2;--s8:#ec4647;--s0:#98a6a8;
+  --s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--s6:#008a17;--s7:#6a4ce2;--s8:#ec4647;--s9:#a0aefd;--s10:#4b6200;--s11:#a50685;--s12:#b16ea8;--s0:#98a6a8;
   --crit:#dc3c3d;--r:14px;--side:var(--brand);--side-ink:#ffffff;
   font-family:"Avenir Next","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;}
 :root[data-theme=dark]{color-scheme:dark;
   --bg:#0d1415;--card:#172124;--ink:#e9efef;--ink2:#9db0b3;--line:#2a393c;--soft:#1d2a2d;
   --brand:#1f7a86;--brand-ink:#ffffff;--pos:#5fd083;--neg:#ff8a80;--paid:#1c3a28;--warn-bg:#3d3113;--warn-ink:#f6d78a;
-  --s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;--s7:#9887ef;--s8:#eb6263;--s0:#6f8083;--crit:#eb6263;}
+  --s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;--s7:#9887ef;--s8:#eb6263;--s9:#5a64ad;--s10:#6b6f00;--s11:#a24f6e;--s12:#c67fb9;--s0:#6f8083;--crit:#eb6263;}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
 body{background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
@@ -705,8 +705,45 @@ dialog.dlgw{width:min(560px,94vw)}
   .vr{grid-template-columns:minmax(0,1fr) auto;padding:10px 14px}.vr .n{grid-area:1/1}.vr .c{grid-area:2/1;color:var(--ink2)}.vr>.r:nth-child(3){display:none}.vr>.r:nth-child(4){grid-area:2/2;font-size:12.5px;color:var(--ink2)}.vr>.r:nth-child(4)::after{content:" per maand"}.vr>.r:nth-child(5){grid-area:1/2}
   .wir{grid-template-columns:1fr 1fr 28px;padding-bottom:8px;border-bottom:1px solid var(--line)}.wir>:first-child{grid-column:1/3}.wir .fine{grid-column:1/-1}.wir .x{grid-area:1/3}}
 @media screen and (min-width:1500px){table.year tr>td:last-child,table.year tr>th:last-child{padding-right:14px}table.year th.nm,table.year td.nm{max-width:260px}table.year td.nm button{max-width:222px}}
+.txr .mini{margin-top:0}
+.txsum{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:12px 14px;border-radius:12px;background:var(--soft)}
+.txsum b{grid-column:1/-1;overflow-wrap:anywhere}
+.txsum .am{font-weight:650}
+.txsum small{grid-column:1/-1;color:var(--ink2);font-size:12.5px;overflow-wrap:anywhere}
+dialog .acts .lft{margin-right:auto}
+.ntog{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:14px}
+.vr .bar{display:flex}
+.vr .bar i.bk{opacity:.35;border-radius:0 6px 6px 0}
+.vr .bar i:has(+.bk){border-radius:6px 0 0 6px}
+.plsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 28px}
+.plsum .l{display:block;font-size:13px;font-weight:600;color:var(--ink2)}
+.plsum b{display:block;font-size:20px;font-weight:650}
+.plrs{margin-top:12px}
+.plr{display:grid;grid-template-columns:minmax(0,1fr) auto auto 150px;gap:4px 18px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14.5px}
+.plr .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plr .p,.plr .e{color:var(--ink2);font-size:13.5px;white-space:nowrap}
+.plr .chip{justify-self:end;white-space:nowrap}
+.wido{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.wsv{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.wsv:first-child{border-top:0;padding-top:0}
+.wsv .lnk{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wsv .fine{margin-left:auto;white-space:nowrap}
+.skeys{font-size:13.5px;color:var(--ink2)}
+kbd{display:inline-block;min-width:24px;padding:1px 6px;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;background:var(--soft);font:inherit;font-size:12.5px;font-weight:600;color:var(--ink);text-align:center}
+@media (max-width:900px){.kbr{display:none}.setr:has(+.kbr){border-bottom:0}}
+@media (max-width:760px){.vr>.r:nth-child(4) small{display:none}.vr .n small{white-space:normal}.wir>select:nth-child(4){grid-column:1/3}
+  .plr{grid-template-columns:minmax(0,1fr) auto}.plr .nm{grid-area:1/1}.plr .chip{grid-area:1/2}.plr .p{grid-area:2/1}.plr .e{grid-area:2/2;text-align:right}}
 @media print{
   @page{size:A4 landscape;margin:8mm}
+  :root[data-theme=dark]{color-scheme:light;--bg:#edf1f0;--card:#ffffff;--ink:#14272b;--ink2:#55696e;--line:#d9e1e0;--soft:#f4f7f6;--brand:#0f4c5c;--brand-ink:#ffffff;--pos:#0b6b2c;--neg:#b3261e;--paid:#e2f3e7;--warn-bg:#fff3d1;--warn-ink:#6b4a00;--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--s6:#008a17;--s7:#6a4ce2;--s8:#ec4647;--s9:#a0aefd;--s10:#4b6200;--s11:#a50685;--s12:#b16ea8;--s0:#98a6a8;--crit:#dc3c3d}
+  :root[data-theme=dark] .ic{background:color-mix(in srgb,var(--brand) 12%,transparent);color:var(--brand)}
+  :root[data-theme=dark] .ic.cc{background:color-mix(in srgb,var(--ic) 18%,transparent);color:color-mix(in srgb,var(--ic) 66%,var(--ink))}
+  .txr{break-inside:avoid;padding:3px 0;font-size:11px;grid-template-columns:78px minmax(0,1.5fr) minmax(0,1fr) 96px}
+  .vr{break-inside:avoid;padding:4px 0;font-size:11px;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) 110px 100px 110px}
+  .txr .n b,.txr .n small,.vr small{white-space:normal}
+  .txl,.vl{box-shadow:none;border:0;padding:0}
+  .vr .bar,.txr .mini,.ntog .seg-ctl{display:none}
+  .txtop button{padding:3px 0;font-size:11px}
   html,body{background:#fff!important}
   #app{display:block}
   #side,.mobile-foot,.banner,.flash,.jtools,.top,.gone,#tip,.grip{display:none!important}
@@ -752,7 +789,7 @@ dialog.dlgw{width:min(560px,94vw)}
 const UIKEY='knip-weergave';
 function uiLoad(){let u={};try{u=JSON.parse(localStorage.getItem(UIKEY))||{}}catch{}
   return {theme:['light','dark'].includes(u.theme)?u.theme:'auto',side:/^#[0-9a-f]{6}$/i.test(u.side||'')?u.side.toLowerCase():'',stay:['1u','8u','7d','30d'].includes(u.stay)?u.stay:'',shut:Array.isArray(u.shut)?u.shut.filter(x=>typeof x==='string').slice(0,8):[],
-    slim:!!u.slim,msort:u.msort==='dag'?'dag':'',jshut:Array.isArray(u.jshut)?u.jshut.filter(x=>typeof x==='string'&&x.length<60).slice(0,60):[],mshut:Array.isArray(u.mshut)?u.mshut.filter(x=>typeof x==='string'&&x.length<60).slice(0,60):[],
+    slim:!!u.slim,ovnet:!!u.ovnet,msort:u.msort==='dag'?'dag':'',jshut:Array.isArray(u.jshut)?u.jshut.filter(x=>typeof x==='string'&&x.length<60).slice(0,60):[],mshut:Array.isArray(u.mshut)?u.mshut.filter(x=>typeof x==='string'&&x.length<60).slice(0,60):[],
     ovord:Array.isArray(u.ovord)?u.ovord.filter(x=>typeof x==='string'&&x.length<20).slice(0,12):[],ovshut:Array.isArray(u.ovshut)?u.ovshut.filter(x=>typeof x==='string'&&x.length<20).slice(0,12):[]}}
 function inkOn(hex){const c=[1,3,5].map(i=>{const v=parseInt(hex.slice(i,i+2),16)/255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4}),L=.2126*c[0]+.7152*c[1]+.0722*c[2];
   return 1.05/(L+.05)>=(L+.05)/.068?'#ffffff':'#14272b'}
@@ -849,14 +886,14 @@ const yearsAsc=()=>Object.keys(S.d.years).sort();
 const cats=()=>S.d.categories, expCats=()=>cats().filter(c=>c.type==='expense');
 const catById=id=>cats().find(c=>c.id===id);
 const CHEV='<svg class="chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const OVBLK=['komend','budget','opzeggen','categorie','maanden','sparen','verwacht','jaren'],OVHALF=['categorie','maanden','sparen','verwacht'];
+const OVBLK=['komend','budget','plan','opzeggen','categorie','maanden','sparen','verwacht','jaren'],OVHALF=['categorie','maanden','sparen','verwacht'];
 const ovOrder=()=>{const o=UI.ovord.filter((k,i,a)=>OVBLK.includes(k)&&a.indexOf(k)===i);return [...o,...OVBLK.filter(k=>!o.includes(k))]};
 const catUse=id=>{let n=0,o=0;for(const y in S.d.years){const Y=S.d.years[y],k=Y.items.filter(i=>i.cat===id).length;if(y===S.year)n+=k;else o+=k;o+=Y.tx.filter(t=>t.cat===id).length}return {n,o}};
 const catState=c=>{const u=catUse(c.id);return u.n?`${u.n} ${u.n===1?'post':'posten'} in ${esc(S.year)}`:u.o?'in gebruik in een ander jaar':c.type!=='income'&&bdCat()===c.id&&yearsAsc().some(y=>YD(y).birthdays.length)?'hier tellen verjaardagen mee':cats().filter(x=>x.type===c.type).length<2?'':null};
 const catsBase=()=>[...cats().filter(c=>c.type==='income'),...expCats()];
 const catsOrd=()=>{const b=catsBase(),o=(Array.isArray(S.d.catOrder)?S.d.catOrder:[]).map(id=>b.find(c=>c.id===id)).filter((c,i,a)=>c&&a.indexOf(c)===i);return [...o,...b.filter(c=>!o.includes(c))]};
 const isInc=id=>(catById(id)||{}).type==='income';
-const catColor=id=>{const e=expCats(),i=e.findIndex(c=>c.id===id),k=i>=0&&e[i].color;return k?`var(--s${k})`:i>=0&&i<8?`var(--s${i+1})`:'var(--s0)'};
+const catColor=id=>{const e=expCats(),i=e.findIndex(c=>c.id===id),k=i>=0&&e[i].color;return k?`var(--s${k})`:i>=0&&i<12?`var(--s${i+1})`:'var(--s0)'};
 const bdCat=()=>catById(S.d.birthdayCat)?S.d.birthdayCat:(expCats()[0]||{}).id;
 const mOf=d=>+d.slice(5,7)-1;
 const accs=k=>S.d.accounts.filter(a=>!k||a.kind===k), accById=id=>S.d.accounts.find(a=>a.id===id);
@@ -1082,7 +1119,9 @@ async function refreshBio(){const b=$('#btn-bio');if(!b)return;const rec=BIO?awa
 const DEFCATS=()=>[['wonen','Wonen'],['verzekeringen','Verzekeringen'],['huishouden','Huishouden'],['financieel','Financieel'],['vervoer','Vervoer'],['abonnementen','Abonnementen']].map(([id,name])=>({id,name,type:'expense'})).concat([{id:'inkomsten',name:'Inkomsten',type:'income'}]);
 function normYear(y){y.items??=[];y.birthdays??=[];y.pot??=[];y.expected??=[];y.tx??=[];y.loose??=[];if(y.startBalance===undefined)y.startBalance=0;
   for(const it of y.items){it.amounts=MND.map((_,i)=>it.amounts?.[i]??null);it.paid=MND.map((_,i)=>!!it.paid?.[i]);
-    if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(it.end||''))delete it.end;if(!(Number.isInteger(it.day)&&it.day>=1&&it.day<=31))delete it.day;if(!it.cancel)delete it.cancel;if(!it.unsure)delete it.unsure;if(typeof it.note!=='string'||!it.note.trim())delete it.note;if(!it.cancel||!/^\d{4}-\d{2}-\d{2}$/.test(it.cancelBy||''))delete it.cancelBy}
+    if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(it.end||''))delete it.end;if(!(Number.isInteger(it.day)&&it.day>=1&&it.day<=31))delete it.day;if(!it.cancel)delete it.cancel;if(!it.unsure)delete it.unsure;if(typeof it.note!=='string'||!it.note.trim())delete it.note;if(!it.cancel||!/^\d{4}-\d{2}-\d{2}$/.test(it.cancelBy||''))delete it.cancelBy;
+    if(it.plan!=null){const p={};if(typeof it.plan==='object')for(const k in it.plan)if(/^(\d|1[01])$/.test(k)&&Number.isFinite(it.plan[k]))p[k]=it.plan[k];if(Object.keys(p).length)it.plan=p;else delete it.plan}
+    if(it.net!=null&&!(typeof it.net==='string'&&y.items.some(o=>o.id===it.net&&o!==it)))delete it.net}
   for(const p of y.pot){if(p.kind)continue;const g=p.group||'',nm=p.name||'',i=nm.indexOf(' – ');
     if(/concert|uitje/i.test(g)&&i>0){p.group=nm.slice(0,i).trim();const r=nm.slice(i+3).trim();p.name=r.charAt(0).toUpperCase()+r.slice(1);p.kind='uitje'}
     else p.kind=/concert|uitje|festival|theater|dagje/i.test(g)?'uitje':'vakantie'}
@@ -1091,10 +1130,10 @@ function normalize(d){
   if(!d.years){const yr=String(d.year??new Date().getFullYear());
     d.years={[yr]:{startBalance:d.startBalance??0,items:d.items||[],birthdays:d.birthdays||[],pot:d.pot||[],expected:d.expected||[],tx:[]}};
     for(const k of ['year','startBalance','items','birthdays','pot','expected'])delete d[k]}
-  d.version=2;d.monthStart??=1;d.categories??=DEFCATS();for(const c of d.categories)if(c.icon!=null&&!/^[a-z]{2,12}$/.test(c.icon))delete c.icon;d.lowBalance??=1500;d.accounts??=[];d.rules??={};
+  d.version=2;d.monthStart??=1;d.categories??=DEFCATS();for(const c of d.categories)if(c.icon!=null&&!/^[a-z]{2,12}$/.test(c.icon))delete c.icon;d.lowBalance??=1500;d.accounts??=[];d.rules??={};if(Array.isArray(d.whatif)){d.whatif=d.whatif.filter(w=>w&&typeof w.id==='string'&&typeof w.name==='string'&&typeof w.y==='string'&&Array.isArray(w.rows)).slice(0,40);if(!d.whatif.length)delete d.whatif}else delete d.whatif;
   if(!d.accounts.some(a=>a.kind==='cc'))d.accounts.push({id:'cc',name:'Creditcard',kind:'cc',start:{}});
   if(Array.isArray(d.catOrder)){d.catOrder=d.catOrder.filter((k,i,a)=>a.indexOf(k)===i&&d.categories.some(c=>c.id===k));if(!d.catOrder.length)delete d.catOrder}else delete d.catOrder;
-  for(const c of d.categories)if(!(Number.isInteger(c.color)&&c.color>=1&&c.color<=8))delete c.color;
+  for(const c of d.categories)if(!(Number.isInteger(c.color)&&c.color>=1&&c.color<=12))delete c.color;
   if(!(d.balCheck&&/^\d{4}-\d{2}-\d{2}$/.test(d.balCheck.on||'')&&Number.isFinite(d.balCheck.diff)))delete d.balCheck;
   for(const a of d.accounts){a.start??={};if(a.icon!=null&&!/^[a-z]{2,12}$/.test(a.icon))delete a.icon;if(!(a.goal>0)){delete a.goal;delete a.goalBy}else if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(a.goalBy||''))delete a.goalBy}
   for(const y in d.years)normYear(d.years[y]);
@@ -1270,8 +1309,8 @@ function vOverzicht(){const T=allTot(),yd=YD(),bal=hasBal();
   const inc=sm('inc'),exp=sm('exp'),res=inc-exp,openE=sm('openE');
   const lowI=lowOf(T);
   const low=T[lowI].bal,under=low<S.d.lowBalance,po=prevOpen(),le=liveEnd();
-  const by={};pm.forEach(m=>{for(const c in T[m].by)by[c]=(by[c]||0)+T[m].by[c]});
-  const rows=expCats().map(c=>({c,v:by[c.id]||0})).filter(r=>r.v>0);
+  const by=catBy(T,pm);
+  const rows=expCats().map(c=>({c,v:by[c.id]||0})).filter(r=>r.v>0),anyNet=Object.keys(netMap()).length>0,netOn=anyNet&&UI.ovnet,NB=netOn?netBack(pm):{},ct=netOn?rows.reduce((a,r)=>a+r.v,0):exp;
   const pl=S.period==='jaar'?'heel '+S.year:MAAND[+S.period]+' '+S.year;
   const savedIt=yd.items.filter(i=>i.saving),saved=savedIt.reduce((s,i)=>s+sum(effs(i)),0),savedP=pm.reduce((s,m)=>s+savedIt.reduce((a,i)=>a+(effs(i)[m]||0),0),0),st=stops(),td0=todayStr(),up0=upcoming(),up=up0&&(S.year===up0.by||S.year===bmOf(td0).y||S.year===td0.slice(0,4))?up0:null;
   const upId=e=>{if(!e.it)return '';if(e.y===S.year)return e.it.id;const n=norm(e.it.name),s=yd.items.filter(o=>o.cat===e.it.cat&&norm(o.name)===n);return s.length===1?s[0].id:''};
@@ -1280,8 +1319,9 @@ function vOverzicht(){const T=allTot(),yd=YD(),bal=hasBal();
   const incYear=T.reduce((s,t)=>s+t.inc,0),expYear=T.reduce((s,t)=>s+t.exp,0),expSum=yd.expected.reduce((s,e)=>s+(e.amount||0),0);
   const legend=rows.map(r=>{const open=S.openCat===r.c.id;
     let sub='';if(open){const its={};pm.forEach(m=>lines(m).filter(l=>l.cat===r.c.id).forEach(l=>{const k=l.k==='b'?'Verjaardagen':l.name;its[k]=(its[k]||0)+l.amount}));
+      for(const id in NB){const t=find(yd.items,id);if(t&&t.cat===r.c.id&&its[t.name]!=null)its[t.name]=Math.max(0,r2(its[t.name]-NB[id]))}
       sub=Object.entries(its).sort((a,b)=>b[1]-a[1]).map(([n,v])=>`<tr class="sub"><td>${esc(n)}</td><td class="r">${fe(v)}</td><td></td></tr>`).join('')}
-    return `<tr class="cat" data-a="opencat" data-id="${esc(r.c.id)}" tabindex="0" aria-expanded="${open}"><td>${cic(r.c,'xs')}${esc(r.c.name)}</td><td class="r">${fe(r.v)}</td><td class="r muted">${exp?Math.round(r.v/exp*100):0}%</td></tr>${sub}`}).join('');
+    return `<tr class="cat" data-a="opencat" data-id="${esc(r.c.id)}" tabindex="0" aria-expanded="${open}"><td>${cic(r.c,'xs')}${esc(r.c.name)}</td><td class="r">${fe(r.v)}</td><td class="r muted">${ct?Math.round(r.v/ct*100):0}%</td></tr>${sub}`}).join('');
   const tile=(l,v,body='',cls='')=>`<div class="ht"><div class="l">${l}</div><div class="v num ${cls}">${v}</div>${body}</div>`;
   const bc=S.d.balCheck,bcDays=bc?Math.round((new Date(td0)-new Date(bc.on))/864e5):0;
   const chk=bc?`<div class="fine">Gecontroleerd met je bank op ${esc(bc.on.slice(0,4)===td0.slice(0,4)?fmtDay(bc.on):dayTxt(bc.on))}${Math.abs(bc.diff)>0.004?`; verschil toen ${plusMin(bc.diff)}`:'; het klopte'}.${bcDays>35?' Dat is ruim een maand geleden.':''}</div>`:'';
@@ -1344,8 +1384,12 @@ function vOverzicht(){const T=allTot(),yd=YD(),bal=hasBal();
   if(live){const bl=lines(cm).filter(l=>l.k==='i'&&l.variabel&&l.budget>0),nd=dayNum(bmEnd(S.year,cm))-dayNum(td0)+1;
     if(bl.length)B.budget=['Budget deze maand',`nog ${nd} ${nd===1?'dag':'dagen'}, tot en met ${esc(fmtDay(bmEnd(S.year,cm)))}`,`<div class="bdgs">${bl.map(l=>{const left=r2(l.budget-l.spent);
       return `<div class="bdg"><button class="lnk nm" data-a="edititem" data-id="${esc(l.id)}" data-m="${cm}">${esc(l.name)}</button><span class="bar ${left<0?'over':''}"><i style="width:${Math.min(100,l.spent/l.budget*100)}%"></i></span><span class="st">${fe(l.spent)} van ${fe(l.budget)} uit</span><span class="am ${left<0?'neg':''}">${l.paid?'afgevinkt':left>=0?'nog '+fe(left):fe(-left)+' te veel'}</span><span class="pd">${!l.paid&&left>0&&nd>0?fe(left/nd)+' per dag':''}</span></div>`}).join('')}</div>`]}
+  {const PC=planCmp(pm),L=Object.values(PC.by).map(b=>({...b,d:r2(b.r-b.p)})).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d));
+    if(PC.n&&(L.length||S.year===bmOf(td0).y)){const wd=d=>Math.abs(d)<0.005?'precies volgens begroting':`${fe(Math.abs(d))} ${d>0?'meer':'minder'} dan begroot`,sm=(l,g)=>`<div><span class="l">${l}</span><b class="num">${fe(g.r)}</b><span class="fine">begroot ${fe(g.p)}, dus ${wd(r2(g.r-g.p))}</span></div>`;
+      B.plan=['Begroot en echt',pl,`<div class="plsum">${sm('Uitgaven tot nu toe',PC.e)}${PC.i.p||PC.i.r?sm('Inkomsten tot nu toe',PC.i):''}</div>${L.length?`<div class="plrs">${L.slice(0,8).map(b=>`<div class="plr"><button class="lnk nm" data-a="edititem" data-id="${esc(b.it.id)}">${esc(b.it.name)}</button><span class="num p">begroot ${fe(b.p)}</span><span class="num e">echt ${fe(b.r)}</span><span class="chip ${(b.inc?b.d<0:b.d>0)?'warn':'ok'}">${fe(Math.abs(b.d))} ${b.d>0?'meer':'minder'}</span></div>`).join('')}</div>${L.length>8?`<p class="fine" style="margin:8px 0 0">En nog ${L.length-8} andere posten met een verschil.</p>`:''}`:''}
+      <p class="fine" style="margin:10px 0 0">Vergelijkt posten die zijn afgevinkt en budgetten waar afschrijvingen aan hangen. Bij een vaste post onthoudt Knip het begrote bedrag zodra een import er het echte bedrag in zet.</p>`]}}
   if(st.length)B.opzeggen=['Opzeggen en stoppen','<span class="sonly">klik op een post om het aan te passen</span>',`<div class="stops">${st.map(r=>`<div class="srow"><button class="lnk nm" data-a="edititem" data-id="${esc(r.it.id)}">${esc(r.it.name)}</button><span class="st"><span class="chip ${r.warn?'warn':''}">${esc(r.txt)}</span>${r.sub?`<span class="fine">${esc(r.sub)}</span>`:''}</span><span class="am">${r.amt}</span></div>`).join('')}</div>`];
-  B.categorie=['Uitgaven per categorie',pl,`${rows.length?`<div class="donutwrap"><div class="chart" data-chart="donut" style="width:200px" role="img" aria-label="Verdeling van uitgaven over categorieën"></div>
+  B.categorie=['Uitgaven per categorie',pl+(netOn?', na vergoedingen':''),`${anyNet?`<div class="ntog"><div class="seg-ctl" role="group" aria-label="Bruto of netto"><button data-a="ovnet" data-v="" aria-pressed="${!netOn}">Bruto</button><button data-a="ovnet" data-v="1" aria-pressed="${!!netOn}">Netto</button></div><span class="fine">${netOn?'Kosten min de toeslag of vergoeding die erbij hoort.':'Zoals het van je rekening gaat.'}</span></div>`:''}${rows.length?`<div class="donutwrap"><div class="chart" data-chart="donut" style="width:200px" role="img" aria-label="Verdeling van uitgaven over categorieën"></div>
       <table class="legend"><tbody>${legend}</tbody></table></div><div class="fine sonly" style="margin-top:8px">Klik op een categorie om de posten te zien.</div>`:'<div class="empty">Geen uitgaven in deze periode.</div>'}`,'cq'];
   B.maanden=['Per maand','<span class="sonly">klik op een maand om in te zoomen</span>',`<div class="chart" data-chart="bars" role="img" aria-label="Uitgaven per maand, gestapeld per categorie, met inkomsten als streepje"></div>
       ${keyRow('Inkomsten')}
@@ -1379,10 +1423,10 @@ function vMaand(){const T=allTot(),m=S.month,t=T[m],L=lines(m),yd=YD(),le=liveEn
   const order=catsOrd();
   const TB=bmOf(todayStr()),ND=dayNum(bmEnd(TB.y,TB.m))-dayNum(todayStr())+1;
   const row=(l,c,dc,nod)=>{const key=l.id+'|'+m,isOpen=S.openLine===key,li=l.k==='i'?find(yd.items,l.id):null,tg=li?tagOf(li,m):null,dy=li?dayOf(li):null,inc=c.type==='income',fl=dc!=null;
-    const prog=l.k==='i'&&l.variabel&&!l.paid&&l.spent>0?`<div class="fine">${fe(l.spent)} van ${fe(l.budget??0)} uitgegeven</div><div class="prog"><i style="width:${Math.min(100,l.budget?l.spent/l.budget*100:100)}%"></i></div>`:'',pday=l.k==='i'&&l.variabel&&!l.paid&&l.budget>0&&S.year===TB.y&&m===TB.m&&ND>0?`<div class="fine">${l.budget-l.spent>0.004?`Nog ${fe(l.budget-l.spent)} voor ${ND} ${ND===1?'dag':'dagen'}: ${fe((l.budget-l.spent)/ND)} per dag.`:'Je budget voor deze maand is op.'}</div>`:'';
+    const prog=l.k==='i'&&l.variabel&&!l.paid&&l.spent>0?`<div class="fine">${fe(l.spent)} van ${fe(l.budget??0)} uitgegeven</div><div class="prog"><i style="width:${Math.min(100,l.budget?l.spent/l.budget*100:100)}%"></i></div>`:'',pday=l.k==='i'&&l.variabel&&!l.paid&&l.budget>0&&S.year===TB.y&&m===TB.m&&ND>0?`<div class="fine">${l.budget-l.spent>0.004?`Nog ${fe(l.budget-l.spent)} voor ${ND} ${ND===1?'dag':'dagen'}: ${fe((l.budget-l.spent)/ND)} per dag.`:'Je budget voor deze maand is op.'}</div>`:'',pln=li&&l.paid&&li.plan&&li.plan[m]!=null&&Math.abs(li.plan[m]-l.amount)>=0.005?`<div class="fine">Begroot was ${fe(li.plan[m])}: ${fe(Math.abs(l.amount-li.plan[m]))} ${l.amount>li.plan[m]?'meer':'minder'}.</div>`:'';
     const sub=isOpen?`<div class="sublist">${yd.tx.filter(x=>x.src==='bank'&&x.item===l.id&&tm(x)===m).sort((a,b)=>a.d<b.d?-1:1).map(x=>`<div><span class="num">${fmtDay(x.d)}</span><span title="${esc(x.memo||'')}">${esc(x.n)}</span><span class="num">${fe(x.a)}</span><button class="x" data-a="txdel" data-id="${esc(x.id)}" aria-label="Verwijder afschrijving">×</button></div>`).join('')}</div>`:'';
     return `<div class="ln ${l.paid?'paid':''}${fl?' dl':''}"><input type="checkbox" class="chk" ${l.paid?'checked':''} data-a="paid" data-k="${l.k}" data-id="${esc(l.id)}" data-m="${m}" data-fk="chk|${l.k}|${esc(l.id)}|${m}" aria-label="${esc(l.name)} ${inc?'ontvangen':'betaald'}">${fl?(nod&&li?`<input class="in dgin" inputmode="numeric" placeholder="dag" data-a="day" data-id="${esc(l.id)}" data-fk="md|${esc(l.id)}" aria-label="Dag van de maand voor ${esc(l.name)}">`:`<span class="dc num">${esc(dc)}</span>`):''}
-        <div class="nm"><div class="t">${l.k==='i'?`<button data-a="edititem" data-id="${esc(l.id)}" data-m="${m}">${esc(l.name)}</button>`:esc(l.name)+(fl?'':`<small>${esc(l.sub)}</small>`)}${!fl&&dy?`<small class="dy">${fmtDay(dateOf(S.year,m,dy))}</small>`:''}${fl?`<small class="ct"><span class="sw" style="background:${inc?'var(--ink)':catColor(c.id)}"></span>${esc(c.name)}</small>`:''}${li&&li.unsure?'<span class="tag">onzeker</span>':''}${tg?`<span class="tag ${tg.warn?'warn':''}">${esc(tg.t)}</span>`:''}${l.ntx?`<button class="badge" data-a="openline" data-id="${esc(key)}" aria-expanded="${isOpen}">${l.ntx} afschr.</button>`:''}</div>${li&&li.note?`<div class="fine nt" title="${esc(li.note)}">${esc(li.note)}</div>`:''}${prog}${pday}</div>
+        <div class="nm"><div class="t">${l.k==='i'?`<button data-a="edititem" data-id="${esc(l.id)}" data-m="${m}">${esc(l.name)}</button>`:esc(l.name)+(fl?'':`<small>${esc(l.sub)}</small>`)}${!fl&&dy?`<small class="dy">${fmtDay(dateOf(S.year,m,dy))}</small>`:''}${fl?`<small class="ct"><span class="sw" style="background:${inc?'var(--ink)':catColor(c.id)}"></span>${esc(c.name)}</small>`:''}${li&&li.unsure?'<span class="tag">onzeker</span>':''}${tg?`<span class="tag ${tg.warn?'warn':''}">${esc(tg.t)}</span>`:''}${l.ntx?`<button class="badge" data-a="openline" data-id="${esc(key)}" aria-expanded="${isOpen}">${l.ntx} afschr.</button>`:''}</div>${li&&li.note?`<div class="fine nt" title="${esc(li.note)}">${esc(li.note)}</div>`:''}${prog}${pday}${pln}</div>
         <input class="in bare amt${fl&&inc?' inc':''}" inputmode="decimal" value="${fn(l.k==='i'&&!l.paid&&l.variabel?l.budget:l.amount)}" data-a="amt" data-k="${l.k}" data-id="${esc(l.id)}" data-m="${m}" data-fk="amt|${l.k}|${esc(l.id)}|${m}" aria-label="Bedrag ${esc(l.name)}"></div>${sub}`};
   let body='';
   if(byDay){const cOf=id=>order.find(c=>c.id===id)||order[order.length-1],dOf=l=>{if(l.k==='b'){const b=find(yd.birthdays,l.id);return b&&b.date||null}const it=find(yd.items,l.id),d=it&&dayOf(it);return d?dateOf(S.year,m,d):null};
@@ -1397,7 +1441,7 @@ function vMaand(){const T=allTot(),m=S.month,t=T[m],L=lines(m),yd=YD(),le=liveEn
       <span class="open">${open>0.004?fe(open)+' open':'alles afgevinkt'}</span><b class="num">${fe(tot)}</b></div>
       ${shut?'':ls.map(l=>row(l,c,null)).join('')}</section>`}).join('');if(body){const ids=order.filter(c=>L.some(l=>l.cat===c.id&&show(l))).map(c=>c.id);
     body=(ids.length>1?`<div class="blktools"><button class="mini" data-a="blkall" data-k="mshut" data-fk="ba">${ids.every(x=>UI.mshut.includes(x))?'Alles uitklappen':'Alles inklappen'}</button></div>`:'')+`<div class="potblks">${body}</div>`}}
-  return topBar('Maand',`<div class="stepper"><button class="btn small" data-a="mstep" data-d="-1" aria-label="Vorige maand" ${m===0?'disabled':''}>‹</button><div class="m">${MAAND[m]} ${esc(S.year)}</div><button class="btn small" data-a="mstep" data-d="1" aria-label="Volgende maand" ${m===11?'disabled':''}>›</button></div>
+  return topBar('Maand',`<div class="stepper"><button class="btn small" data-a="mstep" data-d="-1" aria-label="Vorige maand" title="Vorige maand (pijl links)" ${m===0?'disabled':''}>‹</button><div class="m">${MAAND[m]} ${esc(S.year)}</div><button class="btn small" data-a="mstep" data-d="1" aria-label="Volgende maand" title="Volgende maand (pijl rechts)" ${m===11?'disabled':''}>›</button></div>
     <div class="seg-ctl" role="group" aria-label="Filter">${[['alles','Alles'],['open','Open'],['betaald','Betaald']].map(([v,l])=>`<button data-a="filter" data-v="${v}" aria-pressed="${f===v}">${l}</button>`).join('')}</div>
     <button class="btn tog" data-a="msort" aria-pressed="${byDay}">Op datum</button>
     <button class="btn imp" data-a="import" data-t="bank">${fico('imp')}Afschrift importeren</button><button class="btn primary add" data-a="additem" aria-label="Post toevoegen">${fico('plus')}<b>Post toevoegen</b></button>`,'mnd')+`
@@ -1433,7 +1477,7 @@ function jaarBody(){const T=allTot(),yd=YD(),ix=txIdx(S.year),q=norm(S.q||''),hi
   </tbody>${q?'':`<tfoot>${sumrow('Inkomsten min uitgaven',t=>t.inc-t.exp,v=>v<0?'neg':'pos',true,hasBal()?'ri s2':'ri')}${hasBal()?sumrow('Saldo eind van de maand',t=>t.bal,v=>v<S.d.lowBalance?'neg':'',false,'sa'):''}</tfoot>`}</table></div>`)+res+(!q&&goneAll.length?`<p class="fine gone">Gestopt vóór ${esc(S.year)} en daarom niet in de tabel: ${goneAll.map(i=>`<button class="lnk" data-a="edititem" data-id="${esc(i.id)}">${esc(i.name)}</button>`).join(', ')}.</p>`:'')}
 function vJaar(){const anyOpen=cats().some(c=>!UI.jshut.includes(c.id));
   return topBar('Jaar',`<button class="btn primary" data-a="additem">${fico('plus')}Post toevoegen</button>`)+`
-  <div class="jtools"><input type="search" id="q" class="in" placeholder="Zoek een post of transactie in alle jaren" value="${esc(S.q||'')}" aria-label="Zoek een post of transactie in alle jaren">
+  <div class="jtools"><input type="search" id="q" class="in" title="Sneltoets: /" placeholder="Zoek een post of transactie in alle jaren" value="${esc(S.q||'')}" aria-label="Zoek een post of transactie in alle jaren">
     <button class="btn" data-a="jall">${anyOpen?'Alles inklappen':'Alles uitklappen'}</button><button class="btn" data-a="print">${fico('print')}Afdrukken</button></div>
   <h2 class="ponly">Knip, jaaroverzicht ${esc(S.year)}</h2><div id="jbody">${jaarBody()}</div>
   <p class="fine jnote">Bedragen in euro's. Groen is betaald; afvinken doe je onder Maand. Dag is de dag van afschrijving.</p>`}
@@ -1587,32 +1631,80 @@ const kh=s=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s
   a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return (4294967296*(2097151&b)+(a>>>0)).toString(36)};
 const memoKort=s=>{s=String(s||'');const m=s.match(/Omschrijving: (.*?)(?= (?:IBAN|Kenmerk|Machtiging ID|Incassant ID|Valutadatum|Datum\/Tijd|Pasvolgnr|Transactie|Term): |$)/);
   return (m?m[1]:/^(Kaartnr|Pasvolgnr|Naam): /.test(s)?'':s.replace(/ ?Valutadatum: [\d-]+$/,'')).trim().slice(0,120)};
+const planKeep=(it,m,was,now)=>{if(was!=null&&Math.abs(was-now)>=0.005&&!(it.plan&&it.plan[m]!=null))(it.plan??={})[m]=was};
+function netMap(y=S.year){const yd=YD(y),o={};for(const i of yd.items)if(i.net&&isInc(i.cat)){const t=find(yd.items,i.net);if(t&&!isInc(t.cat))(o[t.id]??=[]).push(i)}return o}
+function netBack(pm,y=S.year){const yd=YD(y),o={};if(!yd.items.some(i=>i.net))return o;
+  for(const m of pm)for(const l of lines(m,y)){if(l.k!=='i')continue;const it=find(yd.items,l.id);if(!it||!it.net||!isInc(it.cat))continue;const t=find(yd.items,it.net);if(t&&!isInc(t.cat))o[t.id]=(o[t.id]||0)+l.amount}
+  return o}
+function catBy(T,pm){const by={};pm.forEach(m=>{for(const c in T[m].by)by[c]=(by[c]||0)+T[m].by[c]});
+  if(UI.ovnet){const nb=netBack(pm),yd=YD();for(const id in nb){const t=find(yd.items,id);let g=0;pm.forEach(m=>{const l=lines(m).find(x=>x.k==='i'&&x.id===id);if(l)g+=l.amount});by[t.cat]=r2((by[t.cat]||0)-Math.min(g,nb[id]))}}
+  return by}
+function planCmp(pm,y=S.year){const yd=YD(y),tb=bmOf(todayStr()),o={e:{p:0,r:0},i:{p:0,r:0},n:0,by:{}};
+  for(const m of pm){const fut=y>tb.y||(y===tb.y&&m>tb.m),over=y<tb.y||(y===tb.y&&m<tb.m);
+    for(const l of lines(m,y)){if(l.k!=='i')continue;const it=find(yd.items,l.id);if(!it)continue;let p,r;
+      if(l.variabel){if(l.budget==null||(fut&&!l.paid))continue;p=l.budget;if(l.ntx)r=l.spent;else if(l.paid)r=l.amount;else continue;if(!l.paid&&!over&&r<=p)continue}
+      else{if(!l.paid)continue;r=l.amount;p=it.plan&&it.plan[m]!=null?it.plan[m]:r}
+      const inc=isInc(l.cat),g=inc?o.i:o.e;g.p+=p;g.r+=r;o.n++;if(Math.abs(r-p)>=0.005){const b=(o.by[l.id]??={it,inc,p:0,r:0});b.p+=p;b.r+=r}}}
+  return o}
+function linkLoose(it,rows,one,mOne,keep){const y=S.year,yd=YD(y),yrs=Object.keys(S.d.years).filter(k=>S.d.years[k].startBalance!=null).sort(),b0={},was={},hs=new Set(rows.map(r=>r.h));let ticked=0,part=0;
+  CACHE={};for(const k of yrs)b0[k]=nowBal(k);
+  for(const r of rows){const m=r===one?mOne:tm(r);if(!(m in was))was[m]=it.amounts[m];yd.tx.push({id:uid(),d:r.d,n:r.n,a:r.a,src:'bank',item:it.id,memo:r.memo||'',h:r.h,m})}
+  yd.loose=yd.loose.filter(x=>!hs.has(x.h));CACHE={};
+  if(!it.variabel)for(const k in was){const m=+k,tx=txIdx(y)[it.id+'|'+m];if(!tx||m>endM(it,y))continue;const now=r2((isInc(it.cat)?1:-1)*tx.sum),w=was[k];
+    if(w>0&&now<w*0.8){if(!it.paid[m])part++;continue}if(now<0.005)continue;
+    if(!it.paid[m]){planKeep(it,m,w,now);ticked++}it.amounts[m]=now;it.paid[m]=true}
+  CACHE={};
+  if(keep)for(const k of yrs){const df=r2(b0[k]-nowBal(k));if(df){S.d.years[k].startBalance=r2(S.d.years[k].startBalance+df);CACHE={}}}
+  return {n:rows.length,ticked,part}}
+function txDialog(h){const d=$('#dlg'),yd=YD(),r=yd.loose.find(x=>x.h===h);if(!r)return;const inc=r.a>0,nn=norm(r.n),same=yd.loose.filter(x=>x!==r&&norm(x.n)===nn&&(x.a>0)===inc&&!x.x===!r.x).length,mm=tm(r),last=(S.tlast||{})[nn];
+  const grp=c=>{const its=yd.items.filter(i=>i.cat===c.id).sort((a,b)=>a.name.localeCompare(b.name,'nl'));return its.length?`<optgroup label="${esc(c.name)}">${its.map(i=>`<option value="${esc(i.id)}" ${last===i.id?'selected':''}>${esc(i.name)}</option>`).join('')}</optgroup>`:''};
+  const cs=catsOrd(),ord=[...cs.filter(c=>(c.type==='income')===inc),...cs.filter(c=>(c.type==='income')!==inc)];
+  d.innerHTML=`<form method="dialog" data-form="txlink" data-h="${esc(h)}"><h2>${r.x?'Hoort nergens bij':'Regel aan een post hangen'}</h2>
+    <div class="txsum"><b>${esc(r.n||'Zonder naam')}</b><span class="num">${esc(dayTxt(r.d))}</span><span class="num am">${plusMin(r.a)}</span>${r.memo?`<small>${esc(r.memo)}</small>`:''}</div>
+    ${r.x?`<p class="fine" style="margin:0">Deze regel telt niet mee bij Uitgegeven zonder post. Zet hem terug om hem alsnog aan een post te hangen.</p>`:`<label class="field">Post<select name="item" required><option value="">Kies een post</option>${ord.map(grp).join('')}</select></label>
+    <label class="field">Telt mee in<select name="m">${MAAND.map((mn,i)=>`<option value="${i}" ${i===mm?'selected':''}>${mn} ${esc(S.year)}</option>`).join('')}</select></label>
+    ${hasBal()?`<label class="field">Saldo op je rekening<select name="sync"><option value="keep">Laten zoals het nu in Knip staat</option><option value="move">Bijwerken met deze regel</option></select></label>`:''}`}
+    ${same?`<label class="check"><input type="checkbox" name="all">Doe dit ook voor de andere ${same} ${same===1?'regel':'regels'} met deze naam${r.x?'':', elk in zijn eigen maand'}</label>`:''}
+    <div class="acts"><button class="btn lft" type="button" data-a="txignore" data-h="${esc(h)}">${r.x?'Terugzetten':'Hoort nergens bij'}</button><button class="btn" type="button" data-a="closedlg">Annuleren</button>${r.x?'':'<button class="btn primary" type="submit">Koppelen</button>'}</div></form>`;
+  d.showModal()}
+const wiCat=t=>{const yd=YD(),L=cats().filter(c=>(c.type==='income')===(t==='in')),U=L.filter(c=>yd.items.some(i=>i.cat===c.id));return ((t==='in'?U[U.length-1]:U.find(c=>/overig|divers/i.test(c.name))||U[0])||L[0]||{}).id};
+function wiSaveDialog(){const d=$('#dlg');d.innerHTML=`<form method="dialog" data-form="wisave"><h2>Berekening bewaren</h2>
+    <label class="field">Naam<input name="name" required maxlength="60" value="${esc(S.wiName||'')}" placeholder="bijvoorbeeld Duurdere boodschappen"></label>
+    <p class="fine" style="margin:0">Een berekening met dezelfde naam wordt vervangen.</p>
+    <div class="acts"><button class="btn" type="button" data-a="closedlg">Annuleren</button><button class="btn primary" type="submit">Bewaren</button></div></form>`;d.showModal()}
+function wiApply(){const yd=YD(),W=(S.wi||[]).filter(w=>w.v!=null&&(w.t!=='post'||find(yd.items,w.id)));if(!W.length)return;
+  const nm=w=>(w.name||'').trim()||(w.t==='in'?'Eenmalige inkomst':'Eenmalige uitgave'),txt=W.map(w=>w.t==='post'?`${find(yd.items,w.id).name}: ${fe(w.v)} per keer vanaf ${MAAND[w.m]}`:`${nm(w)}: ${fe(w.v)} in ${MAAND[w.m]} (nieuwe post)`);
+  if(!confirm(`Doorvoeren in je begroting van ${S.year}?\n\n${txt.join('\n')}\n\nJe kunt dit daarna terugdraaien met Ongedaan maken.`))return;
+  for(const w of W){if(w.t==='post'){const it=find(yd.items,w.id);for(let m=w.m;m<12;m++)if(it.amounts[m]!=null&&!it.paid[m])it.amounts[m]=w.v}
+    else yd.items.push({id:uid(),cat:w.cat||wiCat(w.t),name:nm(w),amounts:MND.map((_,m)=>m===w.m?w.v:null),paid:MND.map(()=>false)})}
+  S.wi=[];S.wiName='';S.flash=`Doorgevoerd in je begroting van ${S.year}.`;changed()}
 function txRows(){const yd=YD(),q=norm(S.tq||''),f=S.tf||'alles',mm=S.tm==null||S.tm===''?-1:+S.tm;
-  const all=[...yd.tx.map(t=>({t,k:t.src==='bank'?'post':t.src==='cc'?'cc':'spaar',w:t.src==='bank'?(find(yd.items,t.item)||{}).name||'':t.src==='cc'?(catById(t.cat)||{}).name||'':(accById(t.src)||{}).name||''})),...yd.loose.map(t=>({t,k:t.own?'eigen':'los',w:''}))];
+  const all=[...yd.tx.map(t=>({t,k:t.src==='bank'?'post':t.src==='cc'?'cc':'spaar',w:t.src==='bank'?(find(yd.items,t.item)||{}).name||'':t.src==='cc'?(catById(t.cat)||{}).name||'':(accById(t.src)||{}).name||''})),...yd.loose.map(t=>({t,k:t.x?'weg':t.own?'eigen':'los',w:''}))];
   return all.filter(r=>(f==='alles'||r.k===f)&&(mm<0||tm(r.t)===mm)&&(!q||norm((r.t.n||'')+' '+(r.t.memo||'')+' '+r.w).includes(q))).sort((a,b)=>a.t.d<b.t.d?1:a.t.d>b.t.d?-1:0)}
-function txBody(){const R=txRows(),lim=S.tn||200,inn=sum(R.filter(r=>r.t.a>0).map(r=>r.t.a)),out=sum(R.filter(r=>r.t.a<0).map(r=>-r.t.a)),lab={cc:'creditcard',spaar:'spaarrekening',los:'zonder post',eigen:'eigen overboeking'},los={};
+function txBody(){const R=txRows(),lim=S.tn||200,inn=sum(R.filter(r=>r.t.a>0).map(r=>r.t.a)),out=sum(R.filter(r=>r.t.a<0).map(r=>-r.t.a)),lab={cc:'creditcard',spaar:'spaarrekening',los:'zonder post',eigen:'eigen overboeking',weg:'hoort nergens bij'},los={};
   for(const r of R)if(r.k==='los'&&r.t.a<0){const n=(r.t.n||'').replace(/\s+/g,' ').trim()||'Zonder naam',o=(los[n]??={n,c:0,v:0});o.c++;o.v-=r.t.a}
   const top=Object.values(los).sort((a,b)=>b.v-a.v).slice(0,12),lt=sum(Object.values(los).map(o=>o.v));
   return `<section class="card strip three"><div class="stat"><div class="l">Regels</div><div class="v">${R.length}</div></div><div class="stat"><div class="l">Bij</div><div class="v">${fe(inn)}</div></div><div class="stat"><div class="l">Af</div><div class="v">${fe(out)}</div></div></section>`+
     (top.length?`<section class="card sec"><div class="cardhead"><h2>Uitgegeven zonder post</h2><span class="muted">${fe(lt)} in deze selectie; klik op een naam om te zoeken</span></div><div class="txtop">${top.map(o=>`<button data-a="txq" data-q="${esc(o.n)}"><span>${esc(o.n)}</span><small>${o.c}×</small><b class="num">${fe(o.v)}</b></button>`).join('')}</div></section>`:'')+
-    (R.length?`<section class="card txl"><div class="txr txh"><span>Datum</span><span>Naam</span><span>Post</span><span class="r">Bedrag</span></div>${R.slice(0,lim).map(({t,k,w})=>`<div class="txr"><span class="num">${esc(dayTxt(t.d))}</span><span class="n"><b>${esc(t.n||'')}</b>${memoKort(t.memo)?`<small>${esc(memoKort(t.memo))}</small>`:''}</span><span class="w">${esc(w)}${lab[k]?`<span class="chip">${lab[k]}</span>`:''}</span><span class="r num ${t.a>0?'pos':''}">${plusMin(t.a)}</span></div>`).join('')}${R.length>lim?`<div class="addrow"><button class="btn small" data-a="txmore">Toon meer (nog ${R.length-lim})</button></div>`:''}</section>`:'<div class="card empty">Geen regels gevonden.</div>')}
-function vTx(){const yd=YD(),any=yd.tx.length+yd.loose.length,F=[['alles','Alles'],['post','Met post'],['los','Zonder post'],['eigen','Eigen overboekingen'],['cc','Creditcard'],['spaar','Spaarrekeningen']];
-  return topBar('Transacties',`<button class="btn imp" data-a="import" data-t="bank">${fico('imp')}Afschrift importeren</button>`)+(any?`<div class="jtools"><input type="search" id="tq" class="in" placeholder="Zoek op naam, mededeling of post" value="${esc(S.tq||'')}" aria-label="Zoek in transacties">
+    (R.length?`<section class="card txl"><div class="txr txh"><span>Datum</span><span>Naam</span><span>Post</span><span class="r">Bedrag</span></div>${R.slice(0,lim).map(({t,k,w})=>`<div class="txr"><span class="num">${esc(dayTxt(t.d))}</span><span class="n"><b>${esc(t.n||'')}</b>${memoKort(t.memo)?`<small>${esc(memoKort(t.memo))}</small>`:''}</span><span class="w">${esc(w)}${lab[k]?`<span class="chip">${lab[k]}</span>`:''}${t.h&&(k==='los'||k==='eigen'||k==='weg')?`<button class="mini" data-a="txlink" data-h="${esc(t.h)}">${k==='weg'?'Terugzetten':'Aan post hangen'}</button>`:''}</span><span class="r num ${t.a>0?'pos':''}">${plusMin(t.a)}</span></div>`).join('')}${R.length>lim?`<div class="addrow"><button class="btn small" data-a="txmore">Toon meer (nog ${R.length-lim})</button></div><p class="ponly">Dit zijn de eerste ${lim} van ${R.length} regels. Kies een maand of klik eerst op Toon meer om meer af te drukken.</p>`:''}</section>`:'<div class="card empty">Geen regels gevonden.</div>')}
+function vTx(){const yd=YD(),any=yd.tx.length+yd.loose.length,F=[['alles','Alles'],['post','Met post'],['los','Zonder post'],['eigen','Eigen overboekingen'],['weg','Hoort nergens bij'],['cc','Creditcard'],['spaar','Spaarrekeningen']];
+  return topBar('Transacties',`<button class="btn" data-a="print">${fico('print')}Afdrukken</button><button class="btn imp" data-a="import" data-t="bank">${fico('imp')}Afschrift importeren</button>`)+(any?`<div class="jtools"><input type="search" id="tq" class="in" title="Sneltoets: /" placeholder="Zoek op naam, mededeling of post" value="${esc(S.tq||'')}" aria-label="Zoek in transacties">
     <select class="in" data-a="txf" aria-label="Soort">${F.map(([v,l])=>`<option value="${v}" ${(S.tf||'alles')===v?'selected':''}>${l}</option>`).join('')}</select>
     <select class="in" data-a="txm" aria-label="Maand"><option value="">Heel ${esc(S.year)}</option>${MAAND.map((mn,i)=>`<option value="${i}" ${String(S.tm)===String(i)?'selected':''}>${mn}</option>`).join('')}</select></div>
     ${yd.loose.length?'':`<p class="fine" style="margin:-4px 2px 12px">Regels zonder post bewaart Knip pas sinds kort. Importeer je afschrift opnieuw om ze hier te zien: wat al aan een post hangt, wordt overgeslagen.</p>`}
     <div id="txbody" class="pgs">${txBody()}</div>`:`<div class="card empty">Nog geen transacties in ${esc(S.year)}. Importeer een afschrift van je bank om ze hier te zien.</div>`)}
-function vVast(){const yd=YD(),T=allTot(),inc=sum(T.map(t=>t.inc)),all=!!S.vall,fc=S.vc||'',srt=S.vs||'jaar',st={};for(const r of stops())st[r.it.id]=r;
-  const base=yd.items.filter(i=>!isInc(i.cat)&&!i.variabel&&(all||(!i.saving&&!i.account))).map(i=>{const e=effs(i).map(v=>v||0),vals=e.filter(v=>v>0.004),tot=sum(e);return {i,tot,n:vals.length,per:vals.length?tot/vals.length:0,eq:vals.every(v=>Math.abs(v-vals[0])<0.005),c:catById(i.cat)}}).filter(r=>r.tot>0.004);
-  const nm=r=>r.c?r.c.name:'',R=base.filter(r=>!fc||r.i.cat===fc).sort(srt==='naam'?(a,b)=>a.i.name.localeCompare(b.i.name,'nl'):srt==='cat'?(a,b)=>nm(a).localeCompare(nm(b),'nl')||b.tot-a.tot:(a,b)=>b.tot-a.tot);
-  const tot=sum(R.map(r=>r.tot)),mx=Math.max(1,...R.map(r=>r.tot)),cs=expCats().filter(c=>base.some(r=>r.i.cat===c.id)),fq=n=>n===12?'elke maand':n===1?'1 keer per jaar':n+' keer per jaar';
-  return topBar('Vaste lasten')+`<div class="pgs"><section class="card strip three"><div class="stat"><div class="l">Per jaar</div><div class="v">${fe(tot)}</div></div><div class="stat"><div class="l">Gemiddeld per maand</div><div class="v">${fe(tot/12)}</div></div><div class="stat"><div class="l">Deel van je inkomsten</div><div class="v">${inc?Math.round(tot/inc*100):0}%</div></div></section>
+function vVast(){const yd=YD(),T=allTot(),inc=sum(T.map(t=>t.inc)),all=!!S.vall,fc=S.vc||'',st={};for(const r of stops())st[r.it.id]=r;
+  const NB=netBack(MND.map((_,i)=>i)),NM=netMap(),anyN=Object.keys(NB).length>0,srt=S.vs==='net'&&!anyN?'jaar':S.vs||'jaar';
+  const base=yd.items.filter(i=>!isInc(i.cat)&&!i.variabel&&(all||(!i.saving&&!i.account))).map(i=>{const e=effs(i).map(v=>v||0),vals=e.filter(v=>v>0.004),tot=sum(e),back=Math.min(tot,NB[i.id]||0);return {i,tot,back,net:tot-back,n:vals.length,per:vals.length?tot/vals.length:0,eq:vals.every(v=>Math.abs(v-vals[0])<0.005),c:catById(i.cat)}}).filter(r=>r.tot>0.004);
+  const nm=r=>r.c?r.c.name:'',R=base.filter(r=>!fc||r.i.cat===fc).sort(srt==='naam'?(a,b)=>a.i.name.localeCompare(b.i.name,'nl'):srt==='cat'?(a,b)=>nm(a).localeCompare(nm(b),'nl')||b.tot-a.tot:srt==='net'?(a,b)=>b.net-a.net:(a,b)=>b.tot-a.tot);
+  const tot=sum(R.map(r=>r.tot)),back=sum(R.map(r=>r.back)),hb=back>0.004,mx=Math.max(1,...R.map(r=>r.tot)),cs=expCats().filter(c=>base.some(r=>r.i.cat===c.id)),fq=n=>n===12?'elke maand':n===1?'1 keer per jaar':n+' keer per jaar';
+  return topBar('Vaste lasten',`<button class="btn" data-a="print">${fico('print')}Afdrukken</button>`)+`<div class="pgs"><section class="card strip three"><div class="stat"><div class="l">Per jaar</div><div class="v">${fe(tot)}</div>${hb?`<div class="fine">na vergoedingen ${fe(tot-back)}</div>`:''}</div><div class="stat"><div class="l">Gemiddeld per maand</div><div class="v">${fe(tot/12)}</div>${hb?`<div class="fine">na vergoedingen ${fe((tot-back)/12)}</div>`:''}</div><div class="stat"><div class="l">Deel van je inkomsten</div><div class="v">${inc?Math.round(tot/inc*100):0}%</div>${hb?`<div class="fine">na vergoedingen ${inc-back>0?Math.round((tot-back)/(inc-back)*100):0}%</div>`:''}</div></section>
   <div class="jtools"><select class="in" data-a="vc" aria-label="Categorie"><option value="">Alle categorieën</option>${cs.map(c=>`<option value="${esc(c.id)}" ${fc===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
-    <select class="in" data-a="vs" aria-label="Sorteren">${[['jaar','Duurste eerst'],['naam','Op naam'],['cat','Per categorie']].map(([v,l])=>`<option value="${v}" ${srt===v?'selected':''}>${l}</option>`).join('')}</select>
+    <select class="in" data-a="vs" aria-label="Sorteren">${[['jaar','Duurste eerst'],...(anyN?[['net','Duurste eerst, na vergoedingen']]:[]),['naam','Op naam'],['cat','Per categorie']].map(([v,l])=>`<option value="${v}" ${srt===v?'selected':''}>${l}</option>`).join('')}</select>
     <label class="check"><input type="checkbox" data-a="vall" ${all?'checked':''}>Ook sparen en potjes</label></div>
-  ${R.length?`<section class="card vl"><div class="vr vh"><span>Post</span><span>Categorie</span><span class="r">Per keer</span><span class="r">Per maand</span><span class="r">Per jaar</span></div>${R.map(r=>{const x=st[r.i.id];return `<div class="vr"><span class="n"><button class="lnk" data-a="edititem" data-id="${esc(r.i.id)}">${esc(r.i.name)}</button>${x?`<span class="chip ${x.warn?'warn':''}">${esc(x.txt)}</span>`:''}${r.i.note?`<small>${esc(r.i.note)}</small>`:''}<span class="bar"><i style="width:${Math.max(1,r.tot/mx*100)}%;background:${catColor(r.i.cat)}"></i></span></span>
-    <span class="c">${r.c?cic(r.c,'xs')+esc(r.c.name):''}</span><span class="r num">${r.eq?'':'gem. '}${fe(r.per)}<small>${fq(r.n)}</small></span><span class="r num">${fe(r.tot/12)}</span><span class="r num"><b>${fe(r.tot)}</b></span></div>`}).join('')}</section>
-  <p class="fine" style="margin:0 2px">Alle uitgaven met een vast bedrag in ${esc(S.year)}, zonder budgetten zoals boodschappen${all?'':' en zonder sparen en potjes'}. Klik op een post om hem aan te passen of een opzegdatum te zetten.</p>`:'<div class="card empty">Geen vaste lasten gevonden.</div>'}</div>`}
+  ${R.length?`<section class="card vl"><div class="vr vh"><span>Post</span><span>Categorie</span><span class="r">Per keer</span><span class="r">Per maand</span><span class="r">Per jaar</span></div>${R.map(r=>{const x=st[r.i.id],nb=r.back>0.004,col=catColor(r.i.cat);return `<div class="vr"><span class="n"><button class="lnk" data-a="edititem" data-id="${esc(r.i.id)}">${esc(r.i.name)}</button>${x?`<span class="chip ${x.warn?'warn':''}">${esc(x.txt)}</span>`:''}${r.i.note?`<small>${esc(r.i.note)}</small>`:''}${nb?`<small>Je krijgt ${fe(r.back)} per jaar terug: ${esc(NM[r.i.id].map(o=>o.name).join(' en '))}</small>`:''}<span class="bar"><i style="width:${nb?r.net/mx*100:Math.max(1,r.tot/mx*100)}%;background:${col}"></i>${nb?`<i class="bk" style="width:${r.back/mx*100}%;background:${col}"></i>`:''}</span></span>
+    <span class="c">${r.c?cic(r.c,'xs')+esc(r.c.name):''}</span><span class="r num">${r.eq?'':'gem. '}${fe(r.per)}<small>${fq(r.n)}</small></span><span class="r num">${fe(r.tot/12)}${nb?`<small>netto ${fe(r.net/12)}</small>`:''}</span><span class="r num"><b>${fe(r.tot)}</b>${nb?`<small>netto ${fe(r.net)}</small>`:''}</span></div>`}).join('')}</section>
+  <p class="fine" style="margin:0 2px">Alle uitgaven met een vast bedrag in ${esc(S.year)}, zonder budgetten zoals boodschappen${all?'':' en zonder sparen en potjes'}. Klik op een post om hem aan te passen of een opzegdatum te zetten.${hb?' Het lichte deel van een balk krijg je terug als vergoeding of toeslag.':' Krijg je voor een uitgave een toeslag of vergoeding terug? Open die inkomst en kies bij welke uitgave hij hoort; dan zie je hier wat het je netto kost.'}</p>`:'<div class="card empty">Geen vaste lasten gevonden.</div>'}</div>`}
 function wiCalc(){const y=S.year,yd=YD(y),base=allTot(y).map(t=>t.bal),ic=(cats().find(c=>c.type==='income')||{}).id,ec=(expCats()[0]||{}).id,items=yd.items.map(i=>({...i,amounts:[...i.amounts]}));
   (S.wi||[]).forEach((w,k)=>{if(w.v==null)return;
     if(w.t==='post'){const it=items.find(i=>i.id===w.id);if(it)for(let m=w.m;m<12;m++)if(it.amounts[m]!=null&&!it.paid[m])it.amounts[m]=w.v}
@@ -1622,15 +1714,18 @@ function wiCalc(){const y=S.year,yd=YD(y),base=allTot(y).map(t=>t.bal),ic=(cats(
 function vWatAls(){const yd=YD(),W=S.wi||(S.wi=[]),tb=bmOf(todayStr()),m0=S.year===tb.y?tb.m:0;
   if(!hasBal())return topBar('Wat als')+`<div class="card empty">Voor ${esc(S.year)} is geen saldo bekend, dus hier valt niets door te rekenen.</div>`;
   const {base,alt}=wiCalc(),lo=a=>{let k=m0;a.forEach((v,i)=>{if(i>=m0&&v<a[k])k=i});return k},lb=lo(base),la=lo(alt),lim=S.d.lowBalance,chg=base.some((v,i)=>Math.abs(v-alt[i])>=0.005),its=[...yd.items].sort((a,b)=>a.name.localeCompare(b.name,'nl'));
+  const ok=W.some(w=>w.v!=null&&(w.t!=='post'||find(yd.items,w.id))),SV=(S.d.whatif||[]).filter(x=>x.y===S.year);
   const row=(w,i)=>{const it=w.t==='post'?find(yd.items,w.id):null,cur=it?it.amounts.slice(w.m).find(a=>a!=null):null;
     return `<div class="wir">${w.t==='post'?`<select class="in" data-a="wi" data-i="${i}" data-f="id" data-fk="wi|${i}|id" aria-label="Post"><option value="">Kies een post</option>${its.map(o=>`<option value="${esc(o.id)}" ${w.id===o.id?'selected':''}>${esc(o.name)}</option>`).join('')}</select>`:`<input class="in" data-a="wi" data-i="${i}" data-f="name" data-fk="wi|${i}|n" value="${esc(w.name||'')}" placeholder="${w.t==='in'?'Eenmalige inkomst':'Eenmalige uitgave'}" aria-label="Omschrijving">`}
       <input class="in num" inputmode="decimal" data-a="wi" data-i="${i}" data-f="v" data-fk="wi|${i}|v" value="${w.v==null?'':fn(w.v)}" placeholder="${w.t==='post'?'nieuw bedrag':'bedrag'}" aria-label="Bedrag">
       <select class="in" data-a="wi" data-i="${i}" data-f="m" data-fk="wi|${i}|m" aria-label="Maand">${MAAND.map((mn,m)=>`<option value="${m}" ${w.m===m?'selected':''}>${w.t==='post'?'vanaf ':'in '}${mn}</option>`).join('')}</select>
-      <span class="fine">${w.t==='post'?(it?(cur!=null?'nu '+fe(cur)+' per keer':'heeft in die maanden geen bedrag'):''):w.t==='in'?'komt erbij':'gaat eraf'}</span><button class="x" data-a="widel" data-i="${i}" aria-label="Verwijderen">×</button></div>`};
+      ${w.t==='post'?`<span class="fine">${it?(cur!=null?'nu '+fe(cur)+' per keer':'heeft in die maanden geen bedrag'):''}</span>`:`<select class="in" data-a="wi" data-i="${i}" data-f="cat" data-fk="wi|${i}|c" aria-label="Categorie">${cats().filter(c=>(c.type==='income')===(w.t==='in')).map(c=>`<option value="${esc(c.id)}" ${(w.cat||wiCat(w.t))===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select>`}<button class="x" data-a="widel" data-i="${i}" aria-label="Verwijderen">×</button></div>`};
   const tile=(l,a,b,sub)=>{const d=r2(b-a);return `<div class="stat"><div class="l">${l}</div><div class="v ${b<lim?'neg':''}">${fe(b)}</div><div class="fine">${sub}${chg?(sub?'; ':'')+(Math.abs(d)<0.005?'gelijk aan nu':plusMin(d)+' vergeleken met nu'):''}</div></div>`};
-  return topBar('Wat als')+`<div class="pgs"><section class="card sec"><div class="cardhead"><h2>Wat wil je proberen?</h2><span class="muted">dit verandert niets aan je gegevens</span></div>
+  return topBar('Wat als')+`<div class="pgs"><section class="card sec"><div class="cardhead"><h2>Wat wil je proberen?</h2><span class="muted">${S.wiName?esc(S.wiName):'proberen verandert niets aan je gegevens'}</span></div>
     ${W.length?`<div class="wil">${W.map(row).join('')}</div>`:'<p class="fine" style="margin:0 0 12px">Reken door wat er gebeurt als een post duurder of goedkoper wordt, stopt (bedrag 0), of als er een eenmalig bedrag bij komt of af gaat.</p>'}
-    <div class="addrow" style="padding:0"><button class="btn small" data-a="wiadd" data-t="post">Post aanpassen</button><button class="btn small" data-a="wiadd" data-t="uit">Eenmalige uitgave</button><button class="btn small" data-a="wiadd" data-t="in">Eenmalige inkomst</button>${W.length?'<button class="btn small" data-a="wiclear">Alles wissen</button>':''}</div></section>
+    <div class="addrow" style="padding:0"><button class="btn small" data-a="wiadd" data-t="post">Post aanpassen</button><button class="btn small" data-a="wiadd" data-t="uit">Eenmalige uitgave</button><button class="btn small" data-a="wiadd" data-t="in">Eenmalige inkomst</button>${W.length?'<button class="btn small" data-a="wiclear">Alles wissen</button>':''}</div>
+    ${ok?`<div class="wido"><button class="btn small" data-a="wisave">Bewaren</button><button class="btn small primary" data-a="wiapply">Doorvoeren in je begroting</button><span class="fine">Bewaren verandert je begroting niet. Doorvoeren wel; dat kun je ongedaan maken.</span></div>`:''}</section>
+  ${SV.length?`<section class="card sec"><div class="cardhead"><h2>Bewaard</h2><span class="muted">klik op een naam om hem te openen</span></div><div>${SV.map(x=>`<div class="wsv"><button class="lnk" data-a="wiopen" data-id="${esc(x.id)}">${esc(x.name)}</button><span class="fine">${x.rows.length} ${x.rows.length===1?'aanpassing':'aanpassingen'}</span><button class="x" data-a="widrop" data-id="${esc(x.id)}" aria-label="${esc(x.name)} verwijderen">×</button></div>`).join('')}</div></section>`:''}
   <section class="card strip three">${tile('Laagste punt',base[lb],alt[la],'eind '+MAAND[la])}${tile('Eind '+MAAND[m0],base[m0],alt[m0],'')}${tile('Eind december',base[11],alt[11],'')}</section>
   <section class="card sec"><div class="cardhead"><h2>Saldo per maand</h2><span class="muted">${chg?'met en zonder je aanpassingen':'zoals het nu is'}</span></div><div class="chart" data-chart="wi" role="img" aria-label="Saldo aan het eind van elke maand, nu en met je aanpassingen"></div>
     ${chg?'<div class="keyrow"><span><i class="k1"></i>wat als</span><span><i class="k2"></i>zoals het nu is</span></div>':''}
@@ -1648,7 +1743,7 @@ function vInst(){const ys=yearsAsc(),next=String(+ys[ys.length-1]+1),by=balY();
   const row=(t,p,c,more='')=>`<div class="setr"><div><div class="stt">${t}</div>${p?`<p>${p}</p>`:''}</div><div class="stc">${c}</div>${more}</div>`;
   const catRow=c=>{const inc=c.type==='income',st=catState(c),open=S.catPick===c.id,cur=catColor(c.id);
     return `<div class="crow"><button class="icbtn" data-a="catpick" data-id="${esc(c.id)}" data-fk="cp|${esc(c.id)}" aria-expanded="${open}" aria-label="Icoon${inc?'':' en kleur'} van ${esc(c.name)} kiezen" title="Icoon${inc?'':' en kleur'} kiezen">${cic(c,'')}</button><input class="in" value="${esc(c.name)}" data-a="catname" data-id="${esc(c.id)}" data-fk="cn|${esc(c.id)}" aria-label="Naam van de categorie">${st==null?`<button class="btn small" data-a="catdel" data-id="${esc(c.id)}">Verwijderen</button>`:`<span class="fine">${st}</span>`}
-      ${open?`<div class="cpick">${inc?'':`<div class="tints catsw" role="group" aria-label="Kleur voor ${esc(c.name)}">${[1,2,3,4,5,6,7,8].map(i=>`<button class="tint" data-a="catcolor" data-id="${esc(c.id)}" data-v="${i}" data-fk="cc|${esc(c.id)}|${i}" style="--c:var(--s${i})" aria-pressed="${cur===`var(--s${i})`}" aria-label="Kleur ${i}"></button>`).join('')}</div>`}<div class="icpick" role="group" aria-label="Icoon voor ${esc(c.name)}">${CATIC.map(([k,l])=>`<button class="icb" data-a="caticon" data-id="${esc(c.id)}" data-k="${k}" aria-pressed="${catIc(c)===k}" title="${l}" aria-label="${l}">${pic(k)}</button>`).join('')}</div></div>`:''}</div>`};
+      ${open?`<div class="cpick">${inc?'':`<div class="tints catsw" role="group" aria-label="Kleur voor ${esc(c.name)}">${[1,2,3,4,5,6,7,8,9,10,11,12].map(i=>`<button class="tint" data-a="catcolor" data-id="${esc(c.id)}" data-v="${i}" data-fk="cc|${esc(c.id)}|${i}" style="--c:var(--s${i})" aria-pressed="${cur===`var(--s${i})`}" aria-label="Kleur ${i}"></button>`).join('')}</div>`}<div class="icpick" role="group" aria-label="Icoon voor ${esc(c.name)}">${CATIC.map(([k,l])=>`<button class="icb" data-a="caticon" data-id="${esc(c.id)}" data-k="${k}" aria-pressed="${catIc(c)===k}" title="${l}" aria-label="${l}">${pic(k)}</button>`).join('')}</div></div>`:''}</div>`};
   const catList=(type,lab)=>`<div class="chead"><span>${lab}</span><button class="btn small" data-a="catadd"${type==='income'?' data-t="income"':''}>${fico('plus')}Toevoegen</button></div>${cats().filter(c=>c.type===type).map(catRow).join('')}`;
   const fld=(l,inp)=>`<label class="field">${l}${inp}</label>`;
   return topBar('Instellingen')+`<section class="card monly"><h2>Meer pagina's</h2><div class="morenav">${XVIEWS.map(v=>`<button class="btn" data-a="nav" data-v="${v}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${ICON[v]}</svg>${VIEWS.find(x=>x[0]===v)[1]}</button>`).join('')}</div></section>
@@ -1659,7 +1754,7 @@ function vInst(){const ys=yearsAsc(),next=String(+ys[ys.length-1]+1),by=balY();
     row('Begin van je maand','Betaal je de posten van een maand uit het salaris van eind vorige maand? Vul dan de dag in waarop je salaris komt. Bij het importeren telt alles vanaf die dag voor de volgende maand. Bij 1 loopt een maand gewoon van de eerste tot de laatste dag.',fld('Maand begint op dag',`<input class="num" inputmode="numeric" value="${mStart()}" data-a="mstart" data-fk="mstart2">`)))}
   ${grp('lijst','Categorieën',`<p class="sintro">Klik op een icoon om het icoon en de kleur te kiezen. De volgorde pas je aan door te slepen in Maand of Jaar. Verwijderen kan alleen bij een categorie zonder posten.</p>${catList('expense','Uitgaven')}${catList('income','Inkomsten')}`)}
   </div><div class="pgs">
-  ${grp('contrast','Uiterlijk',vLook())}
+  ${grp('contrast','Uiterlijk',vLook()+`<div class="setr kbr"><div><div class="stt">Sneltoetsen</div><p>Voor wie Knip met een toetsenbord gebruikt.</p></div><div class="stc skeys"><span><kbd>←</kbd> <kbd>→</kbd> vorige en volgende maand</span><span><kbd>/</kbd> zoeken</span><span><kbd>Ctrl</kbd> of <kbd>⌘</kbd> met <kbd>Z</kbd> ongedaan maken</span></div></div>`)}
   ${grp('schild','Beveiliging',row('Ingelogd blijven','Kies hoe lang Knip op dit apparaat open blijft. De keuze geldt alleen voor dit apparaat.',fld('Vergrendelen',`<select data-a="stay">${[['','Na 15 minuten niets doen'],['1u','Na 1 uur niets doen'],['8u','Na 8 uur niets doen'],['7d','Niet: 7 dagen ingelogd blijven, ook na het sluiten van de pagina'],['30d','Niet: 30 dagen ingelogd blijven, ook na het sluiten van de pagina']].map(([v,l])=>`<option value="${v}" ${UI.stay===v?'selected':''}>${l}</option>`).join('')}</select>`),
       `<p class="fine pwide">${stayDays()?`Je blijft ${stayDays()} dagen ingelogd vanaf de laatste keer dat je je wachtwoord of vingerafdruk gebruikte. Iedereen die deze browser op dit apparaat gebruikt, kan in die tijd je cijfers openen. Met de knop Vergrendelen log je meteen uit.`:'Herlaadt de pagina binnen die tijd, of zet je browser het tabblad even in slaap, dan blijf je ingelogd. Sluit je het tabblad, dan log je opnieuw in. Bij 7 of 30 dagen bewaart deze browser de sleutel langer op dit apparaat; kies dat alleen op een apparaat van jezelf. De sleutel wordt nergens naartoe gestuurd.'}</p>`)+
     (BIO?(S.bioOn?row('Vingerafdruk of gezicht','Op dit apparaat open je Knip met je vingerafdruk of gezicht. Je wachtwoord blijft werken.',`<button class="btn" data-a="biooff">Uitschakelen op dit apparaat</button>`)
@@ -1753,8 +1848,8 @@ function backPairs(rows){const outs=rows.filter(r=>r.sv&&r.nr&&r.a<0&&r.target&&
 function buildImport(){const I=S.imp;Object.assign(I,{error:'',rows:null,needMap:false,tk:null,accs:null,wait:0});const [h,...rows]=I.table;
   const c=Object.assign(detectCols(h),I.map||{});I.cols=c;I.header=h;
   if(c.date<0||c.amount<0||c.name<0){I.needMap=true;return}
-  const src=I.target,bank=src==='bank',cc=src==='cc',existing=new Set(),occ={},out=[],noYear={},sp=accs('spaar'),col=(r,i)=>i>=0?String(r[i]||'').trim():'';let dup=0,bad=0,saldo=null,wait=0,last='';
-  for(const y in S.d.years)for(const t of S.d.years[y].tx)if(t.k)existing.add(t.k);
+  const src=I.target,bank=src==='bank',cc=src==='cc',existing=new Set(),exH=new Set(),occ={},out=[],noYear={},sp=accs('spaar'),col=(r,i)=>i>=0?String(r[i]||'').trim():'';let dup=0,bad=0,saldo=null,wait=0,last='';
+  for(const y in S.d.years)for(const t of S.d.years[y].tx){if(t.k)existing.add(t.k);if(t.h)exH.add(t.h)}
   const ruleAcc=nr=>{const v=S.d.rules['acc|'+nr],a=v&&accById(v);return a&&a.kind==='spaar'?v:''},nrAcc={};
   if(bank){const nm={};for(const r of rows){const m=SVRX.exec(col(r,c.memo));if(m){const s=nm[spKey(m[2])]??=new Set();if(/^naar/i.test(m[1]))s.add(' '+norm(col(r,c.name))+' ')}}
     for(const nr in nm){const ru=ruleAcc(nr),hit=ru?[]:sp.filter(a=>{const an=norm(a.name);return an&&[...nm[nr]].some(x=>x.includes(' '+an+' '))});nrAcc[nr]=ru||(hit.length===1?hit[0].id:'')}}
@@ -1772,7 +1867,7 @@ function buildImport(){const I=S.imp;Object.assign(I,{error:'',rows:null,needMap
     if(bank){const m=SVRX.exec(memo);if(m){sv=true;nr=spKey(m[2]);counter||=nr}else if(/^oranje spaarrekening$/i.test(n))sv=true}
     let k=[rs,d,a,n,memo].join('|');occ[k]=(occ[k]||0)+1;k+='#'+occ[k];
     if(c.saldo>=0&&bank){const v=parseNum(r[c.saldo]);if(v!=null&&(!saldo||d>saldo.d))saldo={d,v}}
-    const b=cc?{y:d.slice(0,4),m:mOf(d)}:bmOf(d),y=b.y;if(existing.has(k)){dup++;continue}if(!S.d.years[y]){noYear[y]=(noYear[y]||0)+1;continue}
+    const b=cc?{y:d.slice(0,4),m:mOf(d)}:bmOf(d),y=b.y;if(existing.has(k)||(exH.size&&exH.has(kh(k)))){dup++;continue}if(!S.d.years[y]){noYear[y]=(noYear[y]||0)+1;continue}
     const row={d,y,m:b.m,n,memo,a,counter,k,target:'',inc:true,dep:false,src:rs};
     if(bank){row.sv=sv;row.nr=nr;row.acc=nrAcc[nr]||'';row.ic=/incasso/i.test(kind);placeRow(row)}
     else if(cc){row.target=S.d.rules['cc|'+norm(n)]||'';if(a>0&&/aflossing|betaling naar creditcard|incasso/i.test(n+' '+kind)){row.inc=false;row.pay=true}}
@@ -1848,7 +1943,7 @@ function applyImport(){const I=S.imp,bank=I.target==='bank',cc=I.target==='cc',s
     const tx=txIdx(y)[id+'|'+m];if(!tx)continue;const inc=isInc(it.cat),now=r2((inc?1:-1)*tx.sum),o={n:it.name,y,m:+m,was:was[key],now,inc,d:dts[key].sort()};
     if(was[key]>0&&now<was[key]*0.8){if(!it.paid[+m]){part++;res.push({...o,t:'part'})}continue}
     const ch=was[key]!=null&&Math.abs(was[key]-now)>=0.005;
-    it.amounts[+m]=now;if(!it.paid[+m]){ticked++;res.push({...o,t:'tick',ch})}else if(ch){chg++;res.push({...o,t:'chg',ch})}it.paid[+m]=true}
+    if(ch&&!it.paid[+m])planKeep(it,+m,was[key],now);it.amounts[+m]=now;if(!it.paid[+m]){ticked++;res.push({...o,t:'tick',ch})}else if(ch){chg++;res.push({...o,t:'chg',ch})}it.paid[+m]=true}
   CACHE={};
   if(bank){if(I.sync==='file'&&I.saldo){const y=balYear(I.saldo.d);if(y){const df=r2(I.saldo.v-nowBal(y));YD(y).startBalance=r2(YD(y).startBalance+df);S.d.balCheck={on:I.saldo.d,diff:r2(I.saldo.v-b0[y])}}}
     else if(I.sync==='keep')for(const y of yrs){const df=r2(b0[y]-nowBal(y));if(df){YD(y).startBalance=r2(YD(y).startBalance+df);CACHE={}}}
@@ -1920,7 +2015,7 @@ function barsSvg(el,cols,totLabel,tickLabel){const w=Math.max(280,el.clientWidth
       ${c.tick!=null?`<line x1="${x0-4}" x2="${x0+bw+4}" y1="${y(c.tick)}" y2="${y(c.tick)}" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/>`:''}
       <text x="${x0+bw/2}" y="${h-6}" text-anchor="middle" ${c.bold?'class="lab"':''}>${esc(c.label)}</text></g>`}).join('');
   return `<svg viewBox="0 0 ${w} ${h}" height="${h}">${g}${bars}</svg>`}
-function cDonut(T){const pm=periodMonths(),by={};pm.forEach(m=>{for(const c in T[m].by)by[c]=(by[c]||0)+T[m].by[c]});
+function cDonut(T){const pm=periodMonths(),by=catBy(T,pm);
   const rows=expCats().map(c=>({c,v:by[c.id]||0})).filter(r=>r.v>0),tot=rows.reduce((s,r)=>s+r.v,0);if(!tot)return '';
   const cx=100,cy=100,r1=96,r0=62,pad=rows.length>1?0.02:0;let a=-Math.PI/2,out='';
   const pt=(r,t)=>`${(cx+r*Math.cos(t)).toFixed(2)} ${(cy+r*Math.sin(t)).toFixed(2)}`;
@@ -1928,7 +2023,7 @@ function cDonut(T){const pm=periodMonths(),by={};pm.forEach(m=>{for(const c in T
     const d=rows.length===1?`M${pt(r1,0)}A${r1} ${r1} 0 1 1 ${pt(r1,Math.PI)}A${r1} ${r1} 0 1 1 ${pt(r1,0)}M${pt(r0,0)}A${r0} ${r0} 0 1 0 ${pt(r0,Math.PI)}A${r0} ${r0} 0 1 0 ${pt(r0,0)}z`:
       `M${pt(r1,a0)}A${r1} ${r1} 0 ${lg} 1 ${pt(r1,a1)}L${pt(r0,a1)}A${r0} ${r0} 0 ${lg} 0 ${pt(r0,a0)}z`;
     out+=`<path class="seg hit" tabindex="0" fill="${catColor(r.c.id)}" fill-rule="evenodd" d="${d}" data-a="opencat" data-id="${esc(r.c.id)}" data-tip="${esc(`<b>${esc(r.c.name)}</b>`+tipRows([[null,'Bedrag',fe(r.v)],[null,'Aandeel',Math.round(r.v/tot*100)+'%']]))}"/>`});
-  return `<svg viewBox="0 0 200 200" height="200">${out}<text x="100" y="94" text-anchor="middle" style="font-size:12px">Uitgaven</text><text class="lab" x="100" y="116" text-anchor="middle" style="font-size:15px;font-weight:700">${fe(tot)}</text></svg>`}
+  return `<svg viewBox="0 0 200 200" height="200">${out}<text x="100" y="94" text-anchor="middle" style="font-size:12px">${UI.ovnet&&Object.keys(netMap()).length?'Netto':'Uitgaven'}</text><text class="lab" x="100" y="116" text-anchor="middle" style="font-size:15px;font-weight:700">${fe(tot)}</text></svg>`}
 function cSpark(el,c){const w=Math.max(160,el.clientWidth),h=54,P=6,v=c.bal;let mn=Math.min(c.start,...v),mx=Math.max(c.start,...v);if(mx-mn<1){mx+=1;mn-=1}
   const x=i=>P+(w-2*P)*i/11,y=q=>P+(h-2*P)*(1-(q-mn)/(mx-mn)),bw=(w-2*P)/11;
   return `<svg viewBox="0 0 ${w} ${h}" height="${h}"><path d="${v.map((q,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(q).toFixed(1)).join(' ')}" fill="none" stroke="var(--brand)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
@@ -1954,7 +2049,8 @@ function itemDialog(it,m=null){const d=$('#dlg'),isNew=!it;let shift='';
   d.innerHTML=`<form method="dialog" data-form="item" data-id="${esc(it?it.id:'')}"><h2>${isNew?'Post toevoegen':'Post wijzigen'}</h2>
     <label class="field">Naam<input name="name" required value="${esc(it?it.name:'')}"></label>
     <label class="field">Notitie (mag leeg blijven)<input name="note" maxlength="200" value="${esc(it&&it.note||'')}"></label>
-    <label class="field">Categorie<select name="cat">${cats().map(c=>`<option value="${esc(c.id)}" ${it&&it.cat===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
+    <label class="field">Categorie<select name="cat" data-a="catchg">${cats().map(c=>`<option value="${esc(c.id)}" ${it&&it.cat===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
+    <label class="field" data-w="net" ${isInc(it?it.cat:(cats()[0]||{}).id)?'':'hidden'}>Is een toeslag of vergoeding voor (mag leeg blijven)<select name="net"><option value="">Geen uitgave</option>${YD().items.filter(o=>!isInc(o.cat)&&o!==it).sort((a,b)=>a.name.localeCompare(b.name,'nl')).map(o=>`<option value="${esc(o.id)}" ${it&&it.net===o.id?'selected':''}>${esc(o.name)}</option>`).join('')}</select></label>
     ${isNew?`<label class="field">Bedrag<input name="amount" inputmode="decimal" required></label>
     <label class="field">Wanneer<select name="when"><option value="one">Alleen ${MAAND[S.month]}</option><option value="rest">Elke maand vanaf ${MAAND[S.month]}</option><option value="all">Elke maand van het jaar</option></select></label>`:''}
     <label class="field">Gaat naar rekening<select name="account"><option value="">Geen</option>${accs().map(a=>`<option value="${esc(a.id)}" ${it&&it.account===a.id?'selected':''}>${a.kind==='cc'?'Creditcard (afschrijving)':'Spaarrekening '+esc(a.name)}</option>`).join('')}</select></label>
@@ -2013,7 +2109,7 @@ document.addEventListener('click',async e=>{if(e.target.closest('[data-grip]')||
     case 'gomonth':S.month=+el.dataset.m;S.view='maand';render();scrollTo(0,0);break;
     case 'caticon':{const c=catById(id),k=el.dataset.k;if(c&&PIC[k]){if(k===catAuto(c))delete c.icon;else c.icon=k;changed()}break}
     case 'catpick':S.catPick=S.catPick===id?null:id;scheduleRender();break;
-    case 'catcolor':{const c=catById(id),v=+el.dataset.v;if(c&&c.type!=='income'&&v>=1&&v<=8&&c.color!==v){c.color=v;changed()}break}
+    case 'catcolor':{const c=catById(id),v=+el.dataset.v;if(c&&c.type!=='income'&&v>=1&&v<=12&&c.color!==v){c.color=v;changed()}break}
     case 'catdel':{const c=catById(id);if(!c||catState(c)!=null||!confirm(`De categorie "${c.name}" verwijderen?`))break;
       S.d.categories=S.d.categories.filter(x=>x!==c);if(S.d.birthdayCat===id)delete S.d.birthdayCat;normalize(S.d);S.catPick=null;changed();break}
     case 'mcat':{const s=new Set(UI.mshut);if(!s.delete(id))s.add(id);uiSet({mshut:[...s]});scheduleRender();break}
@@ -2052,7 +2148,7 @@ document.addEventListener('click',async e=>{if(e.target.closest('[data-grip]')||
     case 'bddel':{const bid=id||(el.closest('form')||{dataset:{}}).dataset.id,b=find(yd.birthdays,bid);if(b&&confirm(`Verjaardag van ${b.name} verwijderen?`)){yd.birthdays=yd.birthdays.filter(x=>x.id!==bid);if($('#dlg').open)$('#dlg').close();changed()}break}
     case 'exadd':yd.expected.push({id:uid(),name:'Nieuwe regel',month:0,amount:0});changed();break;
     case 'exdel':yd.expected=yd.expected.filter(x=>x.id!==id);changed();break;
-    case 'txdel':yd.tx=yd.tx.filter(t=>t.id!==id);changed();break;
+    case 'txdel':{const t=yd.tx.find(x=>x.id===id);if(t&&t.src==='bank'){const h=t.h||(t.k?kh(t.k):'');if(h&&!yd.loose.some(x=>x.h===h))yd.loose.push({d:t.d,n:t.n,a:t.a,memo:memoKort(t.memo),h,...(t.m!=null&&t.m!==mOf(t.d)?{m:t.m}:{}),...(SVRX.test(t.memo||'')?{own:1}:{})})}yd.tx=yd.tx.filter(t=>t.id!==id);changed();break}
     case 'catadd':{const inc=el.dataset.t==='income',n=prompt('Naam van de nieuwe '+(inc?'inkomstencategorie':'uitgavencategorie'));if(n&&n.trim()){const c={id:uid(),name:n.trim(),type:inc?'income':'expense'};if(inc)S.d.categories.push(c);else S.d.categories.splice(expCats().length,0,c);changed()}break}
     case 'accadd':{const n=prompt('Naam van de spaarrekening');if(n&&n.trim()){const na={id:uid(),name:n.trim(),kind:'spaar',start:{}};S.d.accounts.splice(accs('spaar').length,0,na);S.openAcc=na.id;changed()}break}
     case 'accdel':{const ac=accById(id);if(!ac)break;const used=Object.values(S.d.years).some(y=>y.items.some(i=>i.account===id)||y.tx.some(t=>t.src===id));
@@ -2063,7 +2159,7 @@ document.addEventListener('click',async e=>{if(e.target.closest('[data-grip]')||
     case 'newyear':yearDialog();break;
     case 'newyeargo':{const dl=$('#dlg'),ys=yearsAsc(),ny=String(+ys[ys.length-1]+1),ids=new Set([...dl.querySelectorAll('[data-yi]:checked')].map(x=>x.dataset.yi)),md=(dl.querySelector('[name=ya]:checked')||{}).value||'same',p=parseNum(dl.querySelector('#ypct').value)||0,bd=dl.querySelector('#ybd').checked,T=allTot();
       const am=a=>a==null||md==='leeg'?null:md==='pct'?r2(a*(1+p/100)):a;
-      S.d.years[ny]=normYear({startBalance:hasBal()?T[11].bal:0,items:yd.items.filter(i=>ids.has(i.id)).map(i=>({...i,id:uid(),amounts:i.amounts.map(am),paid:MND.map(()=>false)})),
+      S.d.years[ny]=normYear({startBalance:hasBal()?T[11].bal:0,items:(()=>{const mp={},L=yd.items.filter(i=>ids.has(i.id)).map(i=>{const {plan,...o}=i;return {...o,id:mp[i.id]=uid(),amounts:i.amounts.map(am),paid:MND.map(()=>false)}});for(const o of L){if(o.net&&mp[o.net])o.net=mp[o.net];else delete o.net}return L})(),
         birthdays:bd?yd.birthdays.map(b=>({...b,id:uid(),date:b.date?ny+b.date.slice(4):b.date,paid:false})):[],pot:[],expected:[],tx:[]});
       for(const a of accs('spaar'))a.start[ny]=accCalc(a).end;for(const a of accs('cc'))a.start[ny]=ccCalc().now;
       dl.close();S.year=ny;S.month=monthNow(ny);S.view='overzicht';changed();scrollTo(0,0);break}
@@ -2071,7 +2167,15 @@ document.addEventListener('click',async e=>{if(e.target.closest('[data-grip]')||
     case 'txmore':S.tn=(S.tn||200)+200;scheduleRender();break;
     case 'wiadd':{const b=bmOf(todayStr());(S.wi??=[]).push({t:el.dataset.t,id:'',name:'',v:null,m:S.year===b.y?b.m:0});render();break}
     case 'widel':(S.wi||[]).splice(+el.dataset.i,1);render();break;
-    case 'wiclear':S.wi=[];render();break;
+    case 'wiclear':S.wi=[];S.wiName='';render();break;
+    case 'wisave':wiSaveDialog();break;
+    case 'wiapply':wiApply();break;
+    case 'wiopen':{const x=(S.d.whatif||[]).find(o=>o.id===id);if(x){S.wi=x.rows.map(r=>({...r}));S.wiName=x.name;render();scrollTo(0,0)}break}
+    case 'widrop':{const x=(S.d.whatif||[]).find(o=>o.id===id);if(x&&confirm(`${x.name} verwijderen?`)){S.d.whatif=S.d.whatif.filter(o=>o!==x);if(!S.d.whatif.length)delete S.d.whatif;if(S.wiName===x.name)S.wiName='';changed()}break}
+    case 'txlink':txDialog(el.dataset.h);break;
+    case 'txignore':{const r=yd.loose.find(x=>x.h===el.dataset.h);if(!r)break;const cb=el.form&&el.form.querySelector('[name=all]'),on=!r.x,nn=norm(r.n),L=cb&&cb.checked?yd.loose.filter(x=>norm(x.n)===nn&&(x.a>0)===(r.a>0)&&!x.x===on):[r];
+      for(const x of L){if(on)x.x=1;else delete x.x}$('#dlg').close();S.flash=`${L.length} ${L.length===1?'regel staat':'regels staan'} nu ${on?'op hoort nergens bij':'weer bij zonder post'}.`;changed();break}
+    case 'ovnet':uiSet({ovnet:!!el.dataset.v});render();break;
     case 'csv':exportCsv();break;
     case 'import':startImport(el.dataset.t);break;
     case 'impfile':$('#csv-in').click();break;
@@ -2083,6 +2187,9 @@ document.addEventListener('keydown',e=>{if(DRAG&&e.key==='Escape'){dragEnd(null,
     if(j<0||j>=L.length)return;const ids=o.ids(L);[ids[i],ids[j]]=[ids[j],ids[i]];orderApply(o.kind,ids);
     if(o.blk){const fk=e.target.dataset.fk;setTimeout(()=>{const g=document.querySelector(`[data-fk="${fk}"]`);if(g)g.scrollIntoView({block:'nearest'})},0)}return}
   if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==='z'&&S.d&&!(e.target.matches&&e.target.matches('input,textarea,select'))&&!$('#dlg').open){e.preventDefault();undo();return}
+  if(S.d&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!$('#dlg').open&&!(e.target.matches&&e.target.matches('input,textarea,select,[data-grip]'))){
+    if(e.key==='/'){e.preventDefault();let q=$('#tq')||$('#q');if(!q&&!S.imp){S.view='jaar';S.q='';render();q=$('#q')}if(q){q.focus();q.select()}return}
+    if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&S.view==='maand'&&!e.shiftKey){const b=document.querySelector(`[data-a=mstep][data-d="${e.key==='ArrowLeft'?-1:1}"]`);if(b&&!b.disabled){e.preventDefault();b.click()}return}}
   if(e.key==='Enter'&&e.target.name==='got'){e.preventDefault();e.target.form.querySelector('[data-a=shift]').click();return}
   if((e.key==='Enter'||e.key===' ')&&e.target.matches('.hit,tr.cat')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}
   if(e.key==='Enter'&&e.target.matches('input[data-a]:not([type=checkbox])'))e.target.blur()});
@@ -2109,6 +2216,7 @@ document.addEventListener('change',e=>{const el=e.target;if(!el.dataset||!S.d)re
     case 'imponly':I.only=el.value;I.page=0;render();return;
     case 'impacc':(I.accMap??={})[el.dataset.nr]=el.value;buildImport();render();return;
     case 'cancelchk':{const w=el.form.querySelector('[data-w=cancelby]');if(w)w.hidden=!el.checked;return}
+    case 'catchg':{const w=el.form.querySelector('[data-w=net]');if(w)w.hidden=!isInc(el.value);return}
     case 'paid':{const m=+el.dataset.m;if(el.dataset.k==='b'){const b=find(yd.birthdays,id);if(b)b.paid=el.checked}
       else{const it=find(yd.items,id);if(it){if(el.checked&&it.variabel){const tx=txIdx(S.year)[id+'|'+m];if(tx)it.amounts[m]=r2((isInc(it.cat)?1:-1)*tx.sum)}it.paid[m]=el.checked}}break}
     case 'amt':{const m=+el.dataset.m,v=parseNum(el.value);if(el.dataset.k==='b'){const b=find(yd.birthdays,id);if(b)b.amount=v??0}else{const it=find(yd.items,id);if(it){if(it.amounts[m]===v){scheduleRender();return}it.amounts[m]=v;if(v==null)it.paid[m]=false}}break}
@@ -2141,8 +2249,14 @@ document.addEventListener('input',e=>{if(e.target.id==='tq'&&S.d){S.tq=e.target.
 document.addEventListener('input',e=>{if(e.target.id==='q'&&S.d){S.q=e.target.value;const b=$('#jbody');if(b)b.innerHTML=jaarBody()}});
 document.addEventListener('change',e=>{if(e.target.id==='side-pick'&&S.d)render()});
 document.addEventListener('submit',async e=>{const f=e.target,kind=f.dataset.form;if(!kind)return;e.preventDefault();const yd=YD();
+  if(kind==='txlink'){const fd=new FormData(f),one=yd.loose.find(x=>x.h===f.dataset.h),it=find(yd.items,fd.get('item'));if(!one||!it)return;
+    const nn=norm(one.n),rows=fd.get('all')?yd.loose.filter(x=>!x.x&&norm(x.n)===nn&&(x.a>0)===(one.a>0)):[one],res=linkLoose(it,rows,one,+fd.get('m'),hasBal()&&fd.get('sync')!=='move');
+    (S.tlast??={})[nn]=it.id;S.flash=`${res.n} ${res.n===1?'regel hangt':'regels hangen'} nu aan ${it.name}`+(res.ticked?`; ${res.ticked===1?'de post is':res.ticked+' maanden zijn'} afgevinkt`:'')+(res.part?'; de post blijft deels open staan':'')+'.';$('#dlg').close();changed();return}
+  if(kind==='wisave'){const name=String(new FormData(f).get('name')||'').trim().slice(0,60);if(!name)return;
+    const rows=(S.wi||[]).filter(w=>w.v!=null).map(w=>({t:w.t,id:w.id||'',name:w.name||'',v:w.v,m:w.m,...(w.cat?{cat:w.cat}:{})})),L=(S.d.whatif??=[]),i=L.findIndex(x=>x.y===S.year&&x.name.toLowerCase()===name.toLowerCase()),o={id:i>=0?L[i].id:uid(),y:S.year,name,rows};
+    if(i>=0)L[i]=o;else L.push(o);S.wiName=name;S.flash=`${name} is bewaard.`;$('#dlg').close();changed();return}
   if(kind==='item'){const fd=new FormData(f),name=String(fd.get('name')).trim();if(!name)return;let it=find(yd.items,f.dataset.id);
-    const extra={cat:fd.get('cat'),saving:!!fd.get('saving'),variabel:!!fd.get('variabel'),account:fd.get('account')||null},uns=!!fd.get('unsure'),note=String(fd.get('note')||'').trim().slice(0,200);
+    const extra={cat:fd.get('cat'),saving:!!fd.get('saving'),variabel:!!fd.get('variabel'),account:fd.get('account')||null},uns=!!fd.get('unsure'),note=String(fd.get('note')||'').trim().slice(0,200),net=isInc(extra.cat)&&find(yd.items,fd.get('net'))?fd.get('net'):null;
     const st={end:fd.get('end')||null,cancel:!!fd.get('cancel')};st.cancelBy=st.cancel?(fd.get('cancelBy')||null):null;
     const dv=parseInt(fd.get('day'),10),day=dv>=1&&dv<=31?dv:null;
     if(it){const chg=(it.end||null)!==st.end||!!it.cancel!==st.cancel||(it.cancelBy||null)!==st.cancelBy,dch=(it.day||null)!==day,tw=chg||dch?twins(it):[];
@@ -2156,9 +2270,9 @@ document.addEventListener('submit',async e=>{const f=e.target,kind=f.dataset.for
         else if(!P.length)P.push(`De opzegdatum van ${name} is aangepast.`);
         if(later.length)P.push(`Ook aangepast in ${later.join(' en ')}.`);S.flash=P.join(' ')}
       if(dch)for(const o of [it,...tw.map(x=>x[1])]){if(day)o.day=day;else delete o.day}
-      Object.assign(it,{name},extra);if(uns)it.unsure=true;else delete it.unsure;if(note)it.note=note;else delete it.note}
+      Object.assign(it,{name},extra);if(net)it.net=net;else delete it.net;if(uns)it.unsure=true;else delete it.unsure;if(note)it.note=note;else delete it.note}
     else{const v=parseNum(fd.get('amount'));if(v==null)return;const w=fd.get('when'),o={id:uid(),name,...extra,amounts:MND.map((_,m)=>w==='all'||(w==='rest'&&m>=S.month)||(w==='one'&&m===S.month)?v:null),paid:MND.map(()=>false)};
-      setStop(o,st);if(day)o.day=day;if(uns)o.unsure=true;if(note)o.note=note;yd.items.push(o)}
+      setStop(o,st);if(day)o.day=day;if(uns)o.unsure=true;if(note)o.note=note;if(net)o.net=net;yd.items.push(o)}
     $('#dlg').close();changed()}
   if(kind==='bio'){const btn=f.querySelector('button[type=submit]');$('#bio-msg').textContent='Volg de vraag van je apparaat…';btn.disabled=true;
     try{await bioEnable(f.pw.value);S.bioOn=true;S.flash='Vingerafdruk of gezicht is ingeschakeld op dit apparaat.';render()}
