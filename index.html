@@ -1503,8 +1503,9 @@ function placeRow(r){r.target=suggestItem(r);
 function earlyPay(rows){const eff={},put=(y,m,d)=>{const k=y+'|'+m;if(!eff[k]||d<eff[k])eff[k]=d};
   for(const r of rows)if(r.mv&&r.ex&&r.a>0)put(r.y,r.m,r.d);
   for(const y in S.d.years)for(const t of S.d.years[y].tx){if(t.src!=='bank'||!(t.a>0)||t.m==null)continue;const g=dayNum(bmStart(y,t.m))-dayNum(t.d);if(g>0&&g<=5)put(y,t.m,t.d)}
-  for(const r of rows){if(r.mv||r.fix)continue;const b=bmOf(r.d),n=nextOf(b.m,b.y),e=eff[n.y+'|'+n.m];if(!e||r.d<e||!S.d.years[n.y])continue;
-    r.y=n.y;r.m=n.m;r.target=suggestItem(r);rowFin(r)}}
+  for(const r of rows){if(r.mv||r.fix||!r.sv||!(r.a<0))continue;const b=bmOf(r.d),n=nextOf(b.m,b.y),e=eff[n.y+'|'+n.m];if(!e||r.d<e||!S.d.years[n.y])continue;
+    const o={...r,y:n.y,m:n.m},t=suggestItem(o),f=t&&t!=='skip'&&YD(n.y).items.find(i=>i.id===t);if(!f||!amEq(f,o))continue;
+    r.y=n.y;r.m=n.m;r.target=t;r.mv=1;rowFin(r)}}
 function backPairs(rows){const outs=rows.filter(r=>r.sv&&r.nr&&r.a<0&&r.target&&r.target!=='skip');
   for(const r of rows){if(!r.sv||!r.nr||r.a<=0)continue;let c=null;
     for(const o of outs)if(!o.back&&o.nr===r.nr&&Math.abs(o.a+r.a)<0.005&&o.d<=r.d&&dayNum(r.d)-dayNum(o.d)<=35&&(!c||o.d>c.d))c=o;
@@ -1580,9 +1581,9 @@ function vImport(){const I=S.imp,spf=!!I.accs&&!I.needMap,tg=[['bank','Betaalrek
     <button class="btn primary" data-a="impfile">${I.fileName?'Ander bestand kiezen':'CSV-bestand kiezen'}</button>
     ${I.table?`<label class="check" style="padding-bottom:9px"><input type="checkbox" ${I.flip?'checked':''} data-a="impflip">Plus en min omdraaien</label>`:''}</div>
     ${I.note?`<div class="fine" role="status">${esc(I.note)}</div>`:''}
-    ${I.target==='cc'?'':`<div class="inline"><label class="field" style="flex:0 0 190px">Je maand begint op dag<input class="num" inputmode="numeric" value="${mStart()}" data-a="mstart" data-fk="mstart"></label><div class="fine" style="flex:1 1 280px;padding-bottom:4px">Betaal je de posten van een maand uit het salaris van eind vorige maand? Vul dan de dag in waarop je salaris komt. Alles vanaf die dag telt voor de volgende maand. Komt je salaris een paar dagen eerder, dan telt alles vanaf die dag al mee. Per regel kun je dat hieronder nog aanpassen.</div></div>`}
+    ${I.target==='cc'?'':`<div class="inline"><label class="field" style="flex:0 0 190px">Je maand begint op dag<input class="num" inputmode="numeric" value="${mStart()}" data-a="mstart" data-fk="mstart"></label><div class="fine" style="flex:1 1 280px;padding-bottom:4px">Betaal je de posten van een maand uit het salaris van eind vorige maand? Vul dan de dag in waarop je salaris komt. Alles vanaf die dag telt voor de volgende maand. Komt je salaris een paar dagen eerder, dan tellen alleen je salaris en de inleg op je spaarrekeningen al voor de volgende maand. Per regel kun je dat hieronder nog aanpassen.</div></div>`}
     ${I.fileName?`<div class="fine">Bestand: ${esc(I.fileName)}</div>`:''}</div></section>${body}`}
-function applyImport(){const I=S.imp,bank=I.target==='bank',cc=I.target==='cc',sp=!bank&&!cc;let n=0,ticked=0,part=0,first='',note='';const touched=new Set(),was={},chg=[];
+function applyImport(){const I=S.imp,bank=I.target==='bank',cc=I.target==='cc',sp=!bank&&!cc;let n=0,ticked=0,part=0,chg=0,first='',note='';const touched=new Set(),was={},res=[],dts={};
   const yrs=Object.keys(S.d.years).filter(y=>S.d.years[y].startBalance!=null).sort(),yb=balYear(todayStr())||yrs[yrs.length-1],b0={};
   if(bank)for(const y of yrs)b0[y]=nowBal(y);
   const spNow=()=>{const o={};for(const a of accs('spaar'))for(const y in a.start)if(S.d.years[y])o[a.id+'|'+y]=accCalc(a,y).now;return o},s0=sp?spNow():null;
@@ -1595,7 +1596,7 @@ function applyImport(){const I=S.imp,bank=I.target==='bank',cc=I.target==='cc',s
       yd.tx.push({id:uid(),d:r.d,n:r.n,a:r.a,src:'bank',item:it.id,memo:r.memo,k:r.k,m:r.m});delete S.d.rules['skip|'+key];
       if(r.by){S.d.rules['bank|'+key]=it.name;delete S.d.rules['auto|'+key]}else if(!S.d.rules['bank|'+key])S.d.rules['auto|'+key]=it.name;
       if(r.nr&&it.account&&(accById(it.account)||{}).kind==='spaar')S.d.rules['acc|'+r.nr]=it.account;
-      touched.add(tk);n++}
+      touched.add(tk);(dts[tk]??=[]).push(r.d);n++}
     else{if(!r.inc)continue;const t={id:uid(),d:r.d,n:r.n,a:r.a,src:r.src,memo:r.memo,k:r.k};if(!cc)t.m=r.m;
       if(cc){t.cat=r.target||null;if(r.target)S.d.rules['cc|'+norm(r.n)]=r.target}else{if(r.dep)t.dep=true;first||=r.src}
       yd.tx.push(t);n++}}
@@ -1603,10 +1604,10 @@ function applyImport(){const I=S.imp,bank=I.target==='bank',cc=I.target==='cc',s
   if(bank&&n)for(const nr in I.nrAcc)if(I.nrAcc[nr])S.d.rules['acc|'+nr]=I.nrAcc[nr];
   CACHE={};
   for(const key of touched){const [y,id,m]=key.split('|'),it=YD(y).items.find(i=>i.id===id);if(!it||it.variabel)continue;
-    const tx=txIdx(y)[id+'|'+m];if(!tx)continue;const now=r2((isInc(it.cat)?1:-1)*tx.sum);
-    if(was[key]>0&&now<was[key]*0.8){if(!it.paid[+m])part++;continue}
-    if(was[key]!=null&&Math.abs(was[key]-now)>=0.005)chg.push({n:it.name,y,m:+m,was:was[key],now});
-    it.amounts[+m]=now;if(!it.paid[+m])ticked++;it.paid[+m]=true}
+    const tx=txIdx(y)[id+'|'+m];if(!tx)continue;const inc=isInc(it.cat),now=r2((inc?1:-1)*tx.sum),o={n:it.name,y,m:+m,was:was[key],now,inc,d:dts[key].sort()};
+    if(was[key]>0&&now<was[key]*0.8){if(!it.paid[+m]){part++;res.push({...o,t:'part'})}continue}
+    const ch=was[key]!=null&&Math.abs(was[key]-now)>=0.005;
+    it.amounts[+m]=now;if(!it.paid[+m]){ticked++;res.push({...o,t:'tick',ch})}else if(ch){chg++;res.push({...o,t:'chg',ch})}it.paid[+m]=true}
   CACHE={};
   if(bank){if(I.sync==='file'&&I.saldo){const y=balYear(I.saldo.d);if(y){const df=r2(I.saldo.v-nowBal(y));YD(y).startBalance=r2(YD(y).startBalance+df);S.d.balCheck={on:I.saldo.d,diff:r2(I.saldo.v-b0[y])}}}
     else if(I.sync==='keep')for(const y of yrs){const df=r2(b0[y]-nowBal(y));if(df){YD(y).startBalance=r2(YD(y).startBalance+df);CACHE={}}}
@@ -1614,15 +1615,17 @@ function applyImport(){const I=S.imp,bank=I.target==='bank',cc=I.target==='cc',s
   if(sp&&I.sync==='file'&&I.accs&&I.last){const yy=bmOf(I.last).y,tg={};for(const o of I.accs){const id=I.accMap[o.nr];if(id&&id!=='skip'&&o.last)tg[id]=r2((tg[id]||0)+o.last.v)}
     if(S.d.years[yy])for(const id in tg){const ac=accById(id);if(ac&&ac.kind==='spaar')ac.start[yy]=r2((ac.start[yy]||0)+tg[id]-accCalc(ac,yy).now)}}
   else if(sp&&I.sync==='keep'){const s1=spNow();for(const k in s0){const df=r2(s0[k]-s1[k]),[id,y]=k.split('|');if(df)accById(id).start[y]=r2(accById(id).start[y]+df)}}
-  S.flash=`${n} ${n===1?'regel':'regels'} geïmporteerd`+(bank?`: ${ticked} ${ticked===1?'post':'posten'} afgevinkt`+(chg.length?`, ${chg.length} ${chg.length===1?'bedrag':'bedragen'} aangepast`:'')+(part?`, ${part} ${part===1?'post':'posten'} deels betaald`:''):'')+'.'+(note?' '+note:'');
+  S.flash=`${n} ${n===1?'regel':'regels'} geïmporteerd`+(bank?`: ${ticked} ${ticked===1?'post':'posten'} afgevinkt`+(chg?`, ${chg} ${chg===1?'bedrag':'bedragen'} aangepast`:'')+(part?`, ${part} ${part===1?'post':'posten'} deels betaald`:''):'')+'.'+(note?' '+note:'');
   S.view=bank?'maand':cc?'cc':'spaar';if(!bank&&!cc)S.openAcc=first||I.target;S.imp=null;changed();scrollTo(0,0);
-  if(chg.length)importNote(chg,note)}
-function importNote(chg,note){const d=$('#dlg'),k=chg.length;chg.sort((a,b)=>Math.abs(b.now-b.was)-Math.abs(a.now-a.was));
-  d.innerHTML=`<form method="dialog"><h2>${k} ${k===1?'bedrag is':'bedragen zijn'} aangepast</h2>
-    <p class="muted" style="margin:0">${k===1?'Deze post had al een bedrag. Hij staat':'Deze posten hadden al een bedrag. Ze staan'} nu op wat er volgens de bank is af- of bijgeschreven.${note?' '+esc(note):''}</p>
-    <div class="txwrap" style="max-height:44vh"><table class="tx"><thead><tr><th>Post</th><th>Maand</th><th class="r">Was</th><th class="r">Is nu</th></tr></thead><tbody>
-    ${chg.slice(0,60).map(c=>`<tr><td>${esc(c.n)}</td><td class="d">${MND[c.m]} ${esc(c.y)}</td><td class="r">${fe(c.was)}</td><td class="r">${fe(c.now)}</td></tr>`).join('')}</tbody></table></div>
-    ${k>60?`<p class="fine" style="margin:0">En nog ${k-60} andere.</p>`:''}
+  if(res.length)importNote(n,res,note)}
+function importNote(n,res,note){const d=$('#dlg'),G=[['part','Deels betaald, blijft open staan'],['tick','Afgevinkt'],['chg','Bedrag aangepast']];let left=80;
+  const row=c=>`<tr><td>${esc(c.n)}<small style="white-space:normal">${c.inc?'bijgeschreven':'afgeschreven'} op ${c.d.slice(0,3).map(fmtDay).join(', ')}${c.d.length>3?` en nog ${c.d.length-3} keer`:''}</small></td><td class="d">${MND[c.m]} ${esc(c.y)}</td><td class="r">${fe(c.now)}${c.t==='part'?`<small>van ${fe(c.was)}</small>`:c.ch?`<small>was ${fe(c.was)}</small>`:''}</td></tr>`;
+  const body=G.map(([t,h])=>{const L=res.filter(c=>c.t===t).sort((a,b)=>a.y!==b.y?(a.y<b.y?1:-1):b.m-a.m||a.n.localeCompare(b.n)).slice(0,left);left-=L.length;
+    return L.length?`<tr><th colspan="3" style="padding-top:14px">${h}</th></tr>`+L.map(row).join(''):''}).join('');
+  d.innerHTML=`<form method="dialog"><h2>${n} ${n===1?'regel':'regels'} geïmporteerd</h2>
+    <p class="muted" style="margin:0">Deze posten zijn bijgewerkt. Klopt er iets niet? Maak de import ongedaan, of haal de regel weg bij de post in Maand.${note?' '+esc(note):''}</p>
+    <div class="txwrap" style="max-height:48vh"><table class="tx"><thead><tr><th>Post</th><th>Maand</th><th class="r">Bedrag</th></tr></thead><tbody>${body}</tbody></table></div>
+    ${res.length>80?`<p class="fine" style="margin:0">En nog ${res.length-80} andere.</p>`:''}
     <div class="acts"><button class="btn" type="button" data-a="undo">Import ongedaan maken</button><button class="btn primary" type="button" data-a="closedlg" autofocus>Sluiten</button></div></form>`;
   d.showModal()}
 function fileKind(){const I=S.imp,c=detectCols(I.table[0]),k=c.card>=0?'cc':c.acctName>=0?'spaar':c.acct>=0&&c.counter>=0?'bank':'',cur=I.target==='bank'||I.target==='cc'?I.target:'spaar';
