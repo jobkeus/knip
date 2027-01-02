@@ -43,11 +43,35 @@ button{cursor:pointer}
 .in.bare{border-color:transparent;background:transparent;padding:6px 8px}
 .in.bare:hover{border-color:var(--line)}
 .in.bare:focus{border-color:var(--s1);background:var(--card)}
-#lock{min-height:100%;display:grid;place-items:center;padding:24px}
-.lockbox{width:min(440px,100%);background:var(--card);border-radius:20px;padding:32px;border:1px solid var(--line)}
-.lockbox h1{margin-bottom:6px}
-.lockbox p{margin:0 0 18px;color:var(--ink2)}
+#lock{min-height:100%;display:grid;place-items:center;padding:28px 24px;background:var(--side);color:var(--side-ink)}
+.lockbox{width:min(348px,100%);text-align:center}
+.kmark{display:block;width:88px;height:88px;margin:0 auto;fill:currentColor}
+.lockbox h1{font-size:36px;font-weight:700;letter-spacing:-.03em;margin:0 0 26px}
+.lockbox p{margin:0 0 6px;opacity:.8}
 .lockbox .stack{display:flex;flex-direction:column;gap:12px}
+.lockbox .btn{padding:14px 16px;border-radius:14px;font-size:16px;border-color:transparent;background:color-mix(in srgb,var(--side-ink) 14%,transparent);color:var(--side-ink)}
+.lockbox .btn:hover{background:color-mix(in srgb,var(--side-ink) 22%,transparent)}
+.lockbox .btn.primary{background:var(--side-ink);color:var(--side)}
+.lockbox .btn.primary:hover{filter:none;background:color-mix(in srgb,var(--side-ink) 90%,var(--side))}
+.lockbox .btn.ghost{background:transparent;opacity:.85}
+.lockbox .btn.ghost:hover{opacity:1;background:color-mix(in srgb,var(--side-ink) 10%,transparent)}
+.lockbox .btn:disabled{opacity:.6}
+#lock :focus-visible{outline-color:var(--side-ink)}
+.lfile{display:flex;align-items:center;justify-content:center;gap:7px;font-size:13.5px;opacity:.8;margin:-16px 0 8px;overflow-wrap:anywhere}
+.lfile svg{width:14px;height:14px;flex:none}
+.lockbox input{width:100%;border:0;border-radius:14px;padding:15px 16px;font-size:16px;font-weight:400;background:var(--card);color:var(--ink);box-shadow:0 0 0 1px color-mix(in srgb,var(--side-ink) 14%,transparent)}
+.lockbox .field{color:var(--side-ink);text-align:left;gap:7px}
+.lockbox .fine{color:inherit;opacity:.8;text-align:left}
+#lock .err{min-height:0;background:var(--card);color:var(--neg);border-radius:12px;padding:10px 14px;text-align:left}
+#lock .err:empty{display:none}
+.lockbox button.link,.lockbox button.link:hover{color:var(--side-ink);align-self:center;margin-top:6px}
+.lockbox button.link{opacity:.8}
+.lockbox button.link:hover{opacity:1}
+#lock .drop{border-color:color-mix(in srgb,var(--side-ink) 55%,transparent);color:var(--side-ink);background:color-mix(in srgb,var(--side-ink) 10%,transparent)}
+.sro{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#lock .kcl{animation:knl .45s .25s cubic-bezier(.3,1.7,.5,1) both}#lock .kcr{animation:knr .45s .25s cubic-bezier(.3,1.7,.5,1) both}
+@keyframes knl{from{transform:translateX(-5px)}}@keyframes knr{from{transform:translateX(5px)}}
+@media (prefers-reduced-motion:reduce){#lock .kcl,#lock .kcr{animation:none}}
 .drop{border:1.5px dashed var(--line);border-radius:12px;padding:14px;text-align:center;color:var(--ink2);font-size:13px}
 .drop.over{border-color:var(--s1);background:var(--soft)}
 .err{color:var(--neg);font-size:13px;font-weight:600;min-height:18px}
@@ -55,7 +79,8 @@ button{cursor:pointer}
 #app{display:grid;grid-template-columns:212px 1fr;min-height:100%}
 #side{background:var(--side);color:var(--side-ink);box-shadow:1px 0 0 var(--line);padding:22px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
 #side .logo{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 6px;padding:0 2px 16px 10px}
-#side .logo .lt{font-size:19px;font-weight:700;letter-spacing:-.02em}
+#side .logo .lt{font-size:19px;font-weight:700;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+#side .logo .kmark{width:24px;height:24px;margin:0;flex:none}
 .nav{display:flex;align-items:center;gap:10px;border:0;background:transparent;color:var(--side-ink);opacity:.78;padding:10px;border-radius:10px;font-weight:600;text-align:left;width:100%}
 .nav svg{width:19px;height:19px;flex:none}
 .nav:hover{opacity:1;background:color-mix(in srgb,var(--side-ink) 10%,transparent)}
@@ -313,12 +338,8 @@ table.tx select.in.mon{width:auto;min-width:108px}
 .shiftrow .field{flex:1 1 150px}
 .shiftrow .btn{flex:0 1 auto}
 dialog .acts{flex-wrap:wrap}
-.lockbox h1{margin-bottom:18px}
-.lockbox .stack p{margin:0 0 6px}
 .drop{display:none}
 .drop.over{display:block}
-.lockfoot{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2)}
-.lockfoot span{overflow-wrap:anywhere}
 button.link{border:0;background:none;padding:2px 0;font:inherit;color:var(--ink2);text-decoration:underline;cursor:pointer}
 button.link:hover{color:var(--ink)}
 .banner .bbtns{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
@@ -436,7 +457,7 @@ html.dragblk [data-blk]>:not(.ghead):not(.cardhead){display:none}
   html.slim #app{grid-template-columns:64px 1fr}
   html.slim #side{padding:22px 8px}
   html.slim #side .logo{grid-template-columns:1fr;justify-items:center;padding:0 0 12px}
-  html.slim #side .logo .lt{font-size:14px}
+  html.slim #side .logo .lt span{display:none}
   html.slim #side .ysl{justify-self:center;margin:0;font-size:12px}
   html.slim .nav{justify-content:center;padding:11px 0}
   html.slim .nav .lg{display:none}
@@ -802,9 +823,10 @@ let UI=uiLoad();uiApply(UI);
 <body>
 <div id="lock">
   <div class="lockbox">
+    <svg class="kmark" viewBox="0 0 64 64" aria-hidden="true"><circle class="kcl" cx="28.6" cy="12.7" r="3.6"/><circle class="kcr" cx="35.4" cy="12.7" r="3.6"/><path d="M10 24.9Q32 12.4 54 24.9" fill="none" stroke="currentColor" stroke-width="4.6" stroke-linecap="round"/><path d="M11.6 30Q32 18.8 52.4 30C58.5 41.9 52.5 54.9 32 54.9S5.5 41.9 11.6 30Z"/></svg>
     <h1>Knip</h1>
     <div class="stack" id="lock-pick">
-      <p id="lock-intro">Je cijfers staan versleuteld in een apart gegevensbestand. Open het bestand en vul je wachtwoord in.</p>
+      <p id="lock-intro">Je huishoudboekje staat versleuteld in één bestand. Open het om verder te gaan.</p>
       <button class="btn primary" id="btn-last" hidden></button>
       <button class="btn primary" id="btn-open">Gegevensbestand openen</button>
       <div class="drop" id="drop">Laat het bestand hier los</div>
@@ -812,12 +834,13 @@ let UI=uiLoad();uiApply(UI);
       <input type="file" id="file-in" hidden>
     </div>
     <form class="stack" id="lock-pw" hidden autocomplete="off">
+      <div class="lfile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span id="lock-file"></span></div>
       <button class="btn primary" type="button" id="btn-stay" hidden>Verder gaan zonder wachtwoord</button>
-      <label class="field">Wachtwoord<input type="password" id="pw" autocomplete="off" required></label>
+      <label class="sro" for="pw">Wachtwoord</label><input type="password" id="pw" autocomplete="off" required placeholder="Wachtwoord">
       <div class="err" id="lock-err" role="alert"></div>
       <button class="btn primary" type="submit" id="btn-unlock">Ontgrendelen</button>
       <button class="btn primary" type="button" id="btn-bio" hidden>Ontgrendel met vingerafdruk of gezicht</button>
-      <div class="lockfoot"><span id="lock-file"></span><button class="link" type="button" id="btn-back">Ander bestand kiezen</button></div>
+      <button class="link" type="button" id="btn-back">Ander bestand kiezen</button>
     </form>
     <form class="stack" id="lock-new" hidden autocomplete="off">
       <label class="field">Kies een wachtwoord (minimaal 12 tekens)<input type="password" id="npw1" autocomplete="new-password" minlength="12" required></label>
@@ -827,7 +850,6 @@ let UI=uiLoad();uiApply(UI);
       <button class="btn primary" type="submit">Boekje aanmaken en opslaan</button>
       <button class="btn ghost" type="button" id="btn-back2">Terug</button>
     </form>
-    <p class="fine" style="margin:18px 0 0">Deze app maakt geen verbinding met internet. Versleutelen gebeurt in je browser.</p>
   </div>
 </div>
 <div id="app" hidden>
@@ -1283,8 +1305,9 @@ ICON.tx=SVGA+PIC.lijst+'</g>';ICON.vast=SVGA+PIC.herhaal+'</g>';ICON.watals=SVGA
 const accIc=a=>ACCIC.some(x=>x[0]===a.icon)?a.icon:accAuto(a);
 const BLKIC={vakantie:'koffer',uitje:'kaartje',verjaardagen:'taart',verwacht:'zandloper'};
 const potIc=(kind,g)=>{const t=norm(g);return kind==='vakantie'?(/\bski|winter|sneeuw/.test(t)?'sneeuw':/camping|kamper|\btent/.test(t)?'tent':'parasol'):/concert|\bdome\b|arena|festival|muziek/.test(t)?'muziek':'kaartje'};
+const KM=document.querySelector('#lock .kmark').outerHTML;
 function renderNav(){const sl=!!UI.slim,st=sl?'Zijbalk uitklappen':'Zijbalk inklappen',side=$('#side');side.dataset.st=S.saveState||'';
-  side.innerHTML=`<div class="logo"><span class="lt">Knip</span><button class="slimtog" data-a="slim" aria-expanded="${!sl}" aria-label="${st}" title="${st}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${sl?'m9 6 6 6-6 6':'m15 6-6 6 6 6'}"/></svg></button>${yearSel('ysl')}</div>`+
+  side.innerHTML=`<div class="logo"><span class="lt">${KM}<span>Knip</span></span><button class="slimtog" data-a="slim" aria-expanded="${!sl}" aria-label="${st}" title="${st}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${sl?'m9 6 6 6-6 6':'m15 6-6 6 6 6'}"/></svg></button>${yearSel('ysl')}</div>`+
   VIEWS.map(([v,l,s])=>`<button class="nav${XVIEWS.includes(v)?' nx':''}" data-a="nav" data-v="${v}" title="${l}" ${S.view===v?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${ICON[v]}</svg><span class="lg">${l}</span><span class="sm">${s}</span></button>`).join('')+
   `<div class="foot"><button class="swarn" data-a="slim" title="Niet opgeslagen. Klik om te zien wat er is." aria-label="Niet opgeslagen. Klik om te zien wat er is.">!</button><button data-a="undo" title="Ongedaan maken" ${UNDO.length?'':'disabled'}>${fico('undo')}<span>Ongedaan maken</span></button><button data-a="import" data-t="bank" title="Afschrift importeren">${fico('imp')}<span>Afschrift importeren</span></button><span class="savestate" id="save">${saveHtml()}</span><button data-a="lock" title="Vergrendelen">${fico('lock')}<span>Vergrendelen</span></button></div>`}
 let renderQueued=false;
