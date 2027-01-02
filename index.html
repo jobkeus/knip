@@ -1845,6 +1845,14 @@ function backPairs(rows){const outs=rows.filter(r=>r.sv&&r.nr&&r.a<0&&r.target&&
   for(const r of rows){if(!r.sv||!r.nr||r.a<=0)continue;let c=null;
     for(const o of outs)if(!o.back&&o.nr===r.nr&&Math.abs(o.a+r.a)<0.005&&o.d<=r.d&&dayNum(r.d)-dayNum(o.d)<=35&&(!c||o.d>c.d))c=o;
     if(c){c.back=r.d;c.target='skip';c.ex=false}}}
+function handDup(out){const H=[];
+  for(const y in S.d.years){const yd=S.d.years[y];for(const t of yd.tx)if(!t.k&&(!t.h||String(t.h).startsWith('hand-')))H.push({d:t.d,a:t.a,src:t.src});
+    for(const x of yd.loose)if(String(x.h).startsWith('hand-'))H.push({d:x.d,a:x.a,src:'bank'})}
+  const hit=[];if(!H.length)return hit;
+  for(const w of [0,3])for(const r of out){if(r.hd)continue;let best=null,bd=9;
+    for(const h of H){if(h.u||h.src!==r.src||Math.abs(h.a-r.a)>=0.005)continue;const dd=Math.abs(dayNum(h.d)-dayNum(r.d));if(dd<=w&&dd<bd){best=h;bd=dd}}
+    if(best){best.u=1;r.hd=1;hit.push(r)}}
+  return hit}
 function buildImport(){const I=S.imp;Object.assign(I,{error:'',rows:null,needMap:false,tk:null,accs:null,wait:0});const [h,...rows]=I.table;
   const c=Object.assign(detectCols(h),I.map||{});I.cols=c;I.header=h;
   if(c.date<0||c.amount<0||c.name<0){I.needMap=true;return}
@@ -1874,10 +1882,11 @@ function buildImport(){const I=S.imp;Object.assign(I,{error:'',rows:null,needMap
     else{const lk=o=>S.d.years[o.y]&&YD(o.y).items.some(i=>{const p=i.account===rs&&o.m<=endM(i,o.y)?i.amounts[o.m]:null;return p>0&&Math.abs(p-a)<=p/10});
       row.dep=a>0?!/rente/i.test(kind+' '+n)&&(lk(row)||lk(nextOf(row.m,row.y))||lk(prevOf(row.m,row.y))):S.d.potAccount===rs&&YD(row.y).pot.some(p=>Math.abs((p.amount||0)+a)<0.005)}
     out.push(row)}
+  const hand=handDup(out);if(!I.noHand)for(let i=out.length-1;i>=0;i--)if(out[i].hd)out.splice(i,1);
   if(bank){earlyPay(out);backPairs(out)}
   out.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);
   const bc=S.d.balCheck,fb=bank?!!(saldo&&balYear(saldo.d)):!cc&&!!I.accs&&I.accs.some(o=>o.last),def=!fb?'move':bank?(!bc||saldo.d>bc.on?'file':'keep'):dayNum(todayStr())-dayNum(last)<=3?'file':'keep';
-  Object.assign(I,{rows:out,dup,bad,noYear,saldo,wait,last,fb,nrAcc,page:0,sync:I.syncSet&&(fb||I.sync!=='file')?I.sync:def});
+  Object.assign(I,{rows:out,dup,hand,bad,noYear,saldo,wait,last,fb,nrAcc,page:0,sync:I.syncSet&&(fb||I.sync!=='file')?I.sync:def});
   if(I.only&&!out.some(r=>r.y+'|'+r.m===I.only))I.only=''}
 const PAGE=100;
 function vImport(){const I=S.imp,spf=!!I.accs&&!I.needMap,tg=[['bank','Betaalrekening'],...(spf?[[I.target,'Spaarrekeningen uit dit bestand']]:[]),...accs().filter(a=>!spf||a.kind==='cc').map(a=>[a.id,a.kind==='cc'?'Creditcard':'Spaarrekening '+a.name])];
@@ -1902,6 +1911,7 @@ function vImport(){const I=S.imp,spf=!!I.accs&&!I.needMap,tg=[['bank','Betaalrek
     const monOpts=r=>{const cy=r.d.slice(0,4),cm=mOf(r.d),o=[[cy,cm],[cm===11?String(+cy+1):cy,(cm+1)%12]];return o.filter(([y])=>S.d.years[y]).map(([y,m])=>`<option value="${y}|${m}" ${r.y===y&&r.m===m?'selected':''}>${MND[m]} ${y}</option>`).join('')};
     const pages=Math.ceil(R.length/PAGE)||1,pg=Math.min(I.page,pages-1),slice=R.slice(pg*PAGE,pg*PAGE+PAGE);
     body+=`<section class="card sec"><div class="cardhead"><h2>${R.length} nieuwe ${R.length===1?'regel':'regels'}${I.only?' in '+mlab(I.only):''}</h2><span class="muted">${I.dup?I.dup+' al eerder geïmporteerd. ':''}${ny?ny+' overgeslagen (jaar staat niet in het boekje). ':''}${I.bad?I.bad+' regels onleesbaar.':''}</span></div>
+    ${I.hand.length?`<p class="fine" style="margin:0 0 12px">${I.noHand?`${I.hand.length} ${I.hand.length===1?'regel lijkt':'regels lijken'} op iets wat je al met de hand had ingevoerd. Je importeert ${I.hand.length===1?'hem':'ze'} nu toch.`:`Overgeslagen omdat je ${I.hand.length===1?'hem':'ze'} al met de hand had ingevoerd: ${I.hand.slice(0,6).map(r=>`${fmtDay(r.d)} ${esc(r.n)} ${fe(r.a)}`).join('; ')}${I.hand.length>6?` en ${I.hand.length-6} andere`:''}.`} <button class="btn small" data-a="imphand">${I.noHand?'Weer overslaan':'Toch importeren'}</button></p>`:''}
     ${mks.length>1?`<label class="field" style="max-width:340px;margin:0 0 12px">Welke maand wil je importeren<select class="in" data-a="imponly" data-fk="imponly"><option value="">Alle maanden (${A.length} regels)</option>${mks.map(k=>`<option value="${k}" ${I.only===k?'selected':''}>${mlab(k)} (${mc[k]})</option>`).join('')}</select></label>`:''}
     ${bank?'<p class="fine" style="margin:0 0 10px">Kies per regel de post waar hij bij hoort. Vaste posten krijgen het echte bedrag en worden afgevinkt; is er duidelijk minder betaald dan begroot, dan blijft de rest open staan. Bij budgetten zoals boodschappen tellen de regels op. Kies je een post, dan krijgen de andere regels van dezelfde afzender die ook. Overboekingen van en naar je eigen spaarrekening staan op Overslaan, behalve de vaste inleg die als post in het boekje staat. De app onthoudt je keuzes voor de volgende keer.</p>':cc?'<p class="fine" style="margin:0 0 10px">Kies per uitgave een categorie. De app onthoudt je keuzes voor de volgende keer. Aflossingen van je betaalrekening staan uit: die tellen al mee via de post van je creditcard.</p>':'<p class="fine" style="margin:0 0 10px">Inleg die al als post in het boekje staat telt niet dubbel mee in het saldo.</p>'}
     ${R.length?`<div class="txwrap"><table class="tx"><thead><tr>${bank?'':'<th></th>'}<th>Datum</th><th>Omschrijving</th>${many?'<th>Rekening</th>':''}<th class="r">Bedrag</th>${cc?'':'<th>Telt voor</th>'}<th>${bank?'Post':cc?'Categorie':'Soort'}</th></tr></thead><tbody>
@@ -1969,7 +1979,7 @@ function fileKind(){const I=S.imp,c=detectCols(I.table[0]),k=c.card>=0?'cc':c.ac
   if(k==='spaar'){const a=accs('spaar')[0];if(!a){I.error='Dit is een bestand van je spaarrekeningen, maar er staat nog geen spaarrekening in Knip. Maak die eerst aan bij Spaarrekeningen.';I.table=null;I.rows=null;return false}I.target=a.id}else I.target=k;
   I.note=`Dit is een bestand van je ${k==='cc'?'creditcard':k==='spaar'?'spaarrekeningen':'betaalrekening'}. Dat is hierboven voor je gekozen.`;return true}
 async function readCsvFile(f){const buf=await f.arrayBuffer();let text;try{text=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch{text=new TextDecoder('windows-1252').decode(buf)}
-  const table=parseCsv(text);Object.assign(S.imp,{fileName:f.name,table,map:null,flip:false,only:'',accMap:null,note:'',syncSet:0});
+  const table=parseCsv(text);Object.assign(S.imp,{fileName:f.name,table,map:null,flip:false,only:'',accMap:null,note:'',syncSet:0,noHand:false});
   if(table.length<2){S.imp.error='In dit bestand staan geen regels.';S.imp.table=null;S.imp.rows=null}else if(fileKind())buildImport();render()}
 function niceStep(x){const p=Math.pow(10,Math.floor(Math.log10(x||1))),f=x/p;return (f<=1?1:f<=2?2:f<=5?5:10)*p}
 const kfmt=v=>Math.abs(v)>=1000?'€ '+NUM.format(v/1000).replace(/,00$/,'').replace(/(,\d)0$/,'$1')+'k':'€ '+v;
@@ -2180,6 +2190,7 @@ document.addEventListener('click',async e=>{if(e.target.closest('[data-grip]')||
     case 'import':startImport(el.dataset.t);break;
     case 'impfile':$('#csv-in').click();break;
     case 'impcancel':S.imp=null;S.view='maand';render();break;
+    case 'imphand':S.imp.noHand=!S.imp.noHand;buildImport();render();break;
     case 'imppage':S.imp.page+=+el.dataset.d;render();scrollTo(0,0);break;
     case 'impapply':applyImport();break}});
 document.addEventListener('keydown',e=>{if(DRAG&&e.key==='Escape'){dragEnd(null,true);return}
