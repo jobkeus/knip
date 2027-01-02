@@ -348,6 +348,7 @@ button.link:hover{color:var(--ink)}
 .banner .bbtns{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
 .banner .bbtns button{margin-left:0}
 .banner.conflict span:first-child{flex:1 1 260px}
+#btn-bio{order:-1}
 .opt{display:flex;flex-direction:column;gap:7px;font-size:13px;color:var(--ink2);font-weight:600}
 .opt .seg-ctl{align-self:flex-start}
 .tints{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -592,6 +593,11 @@ html.dragcat table.year tbody tr:not(.cat):not(.sum){display:none}
 .letop h2+.li{border-top:0}
 .letop .li p{margin:0;flex:1 1 340px}
 .letop .mini{margin-top:0;flex:none}
+.letop.shut{padding-bottom:12px}
+.letop.shut h2{margin-bottom:0}
+.letop .gtog{display:flex;width:calc(100% + 16px)}
+.letop .gtog:hover{background:color-mix(in srgb,currentColor 10%,transparent)}
+.letop .gtog .chev{color:inherit}
 .tl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:8px 0 22px}
 .tl.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .tl.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -812,7 +818,7 @@ kbd{display:inline-block;min-width:24px;padding:1px 6px;border:1px solid var(--l
 const UIKEY='knip-weergave';
 function uiLoad(){let u={};try{u=JSON.parse(localStorage.getItem(UIKEY))||{}}catch{}
   return {theme:['light','dark'].includes(u.theme)?u.theme:'auto',side:/^#[0-9a-f]{6}$/i.test(u.side||'')?u.side.toLowerCase():'',stay:['1u','8u','7d','30d'].includes(u.stay)?u.stay:'',shut:Array.isArray(u.shut)?u.shut.filter(x=>typeof x==='string').slice(0,8):[],
-    slim:!!u.slim,kijk:typeof u.kijk==='boolean'?u.kijk:null,ovnet:!!u.ovnet,msort:u.msort==='dag'?'dag':'',jshut:Array.isArray(u.jshut)?u.jshut.filter(x=>typeof x==='string'&&x.length<60).slice(0,60):[],mshut:Array.isArray(u.mshut)?u.mshut.filter(x=>typeof x==='string'&&x.length<60).slice(0,60):[],
+    slim:!!u.slim,kijk:typeof u.kijk==='boolean'?u.kijk:null,loopen:!!u.loopen,ovnet:!!u.ovnet,msort:u.msort==='dag'?'dag':'',jshut:Array.isArray(u.jshut)?u.jshut.filter(x=>typeof x==='string'&&x.length<60).slice(0,60):[],mshut:Array.isArray(u.mshut)?u.mshut.filter(x=>typeof x==='string'&&x.length<60).slice(0,60):[],
     ovord:Array.isArray(u.ovord)?u.ovord.filter(x=>typeof x==='string'&&x.length<20).slice(0,12):[],ovshut:Array.isArray(u.ovshut)?u.ovshut.filter(x=>typeof x==='string'&&x.length<20).slice(0,12):[]}}
 function inkOn(hex){const c=[1,3,5].map(i=>{const v=parseInt(hex.slice(i,i+2),16)/255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4}),L=.2126*c[0]+.7152*c[1]+.0722*c[2];
   return 1.05/(L+.05)>=(L+.05)/.068?'#ffffff':'#14272b'}
@@ -840,6 +846,7 @@ let UI=uiLoad();uiApply(UI);
       <label class="sro" for="pw">Wachtwoord</label><input type="password" id="pw" autocomplete="off" required placeholder="Wachtwoord">
       <div class="err" id="lock-err" role="alert"></div>
       <button class="btn primary" type="submit" id="btn-unlock">Ontgrendelen</button>
+      <button class="btn primary" type="button" id="btn-bio" hidden>Ontgrendel met passkey</button>
       <div class="lfoot"><span class="lfile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span id="lock-file"></span></span><button class="link" type="button" id="btn-back">Ander bestand kiezen</button></div>
     </form>
     <form class="stack" id="lock-new" hidden autocomplete="off">
@@ -901,7 +908,7 @@ async function openData(text,pw){
   return {d:JSON.parse(td.decode(plain)),key,salt,iter:env.iter}}
 const S={d:null,key:null,salt:null,iter:ITER,handle:null,fileName:'',pendingText:null,pendingHandle:null,pendingStamp:null,
   lastText:null,stamp:null,conflict:null,force:false,saving:false,saveAgain:false,checking:false,lockMsg:'',
-  dirty:false,saveState:'',weak:false,view:'overzicht',year:'',month:0,period:'jaar',filter:'alles',openCat:null,openLine:null,openAcc:null,potOpen:{},imp:null,flash:'',warn:'',kijk:null,pendingKijk:null};
+  dirty:false,saveState:'',weak:false,view:'overzicht',year:'',month:0,period:'jaar',filter:'alles',openCat:null,openLine:null,openAcc:null,potOpen:{},imp:null,flash:'',warn:'',kijk:null,pendingKijk:null,copyAt:0};
 let saveTimer=null,idleTimer=null,CACHE={};
 const YD=(y=S.year)=>S.d.years[y];
 const yearsAsc=()=>Object.keys(S.d.years).sort();
@@ -1057,7 +1064,7 @@ async function kvGet(k){try{const db=await idb();return await new Promise((res,r
 function showLock(which){for(const id of ['lock-pick','lock-pw','lock-new'])$('#'+id).hidden=id!==which}
 async function gotFile(text,name,handle,stamp){S.pendingText=text;S.pendingHandle=handle||null;S.pendingStamp=stamp||null;S.pendingKijk=null;S.fileName=name;
   let knip=false;try{knip=JSON.parse(text).format==='huishoudboekje-versleuteld'}catch{}
-  $('#lock-file').textContent=name;$('#lock-err').textContent=knip?'':'Dit is geen gegevensbestand van Knip. Kies het bestand dat eindigt op .hbk.';$('#pw').value='';showLock('lock-pw');$('#pw').focus();$('#btn-unlock').classList.add('primary');refreshStay(false)}
+  $('#lock-file').textContent=name;$('#lock-err').textContent=knip?'':'Dit is geen gegevensbestand van Knip. Kies het bestand dat eindigt op .hbk.';$('#pw').value='';showLock('lock-pw');$('#pw').focus();refreshBio().then(()=>refreshStay(false))}
 const fileText=f=>f.size>2e7?'':f.text();
 async function pickFile(){
   if(hasFS){try{const [h]=await showOpenFilePicker();
@@ -1068,10 +1075,8 @@ async function readHandle(h){try{if(h.requestPermission)await h.requestPermissio
 const MOBIEL=/Android|iPhone|iPad|iPod/.test(navigator.userAgent)||!!(navigator.userAgentData&&navigator.userAgentData.mobile);
 const kijkOn=()=>hasFS&&(UI.kijk==null?MOBIEL:UI.kijk);
 async function kijkCopy(h){if(!kijkOn()||!h||!h.queryPermission)return null;let p='';try{p=await h.queryPermission({mode:'readwrite'})}catch{}
-  if(p==='granted')return null;const c=await kvGet('copy');if(!c||typeof c.t!=='string'||!c.t)return null;
-  let same=c.n===h.name;try{if(c.h&&h.isSameEntry)same=await h.isSameEntry(c.h)}catch{}
-  return same?c:null}
-function copyPut(t){if(S.handle&&t&&kijkOn())kvSet('copy',{t,at:Date.now(),n:S.handle.name,h:S.handle})}
+  if(p==='granted')return null;const c=await kvGet('copy');return c&&typeof c.t==='string'&&c.t&&c.n===h.name?c:null}
+async function copyPut(t){if(!S.handle||!t||!kijkOn())return;const at=Date.now();await kvSet('copy',{t,at,n:S.handle.name});const c=await kvGet('copy');S.copyAt=c&&c.t===t?at:0}
 function kijkWhen(at){const d=new Date(at),n=new Date(),day=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()),dd=Math.round((day(n)-day(d))/864e5);
   return (dd===0?'vandaag':dd===1?'gisteren':['zo','ma','di','wo','do','vr','za'][d.getDay()]+' '+d.getDate()+' '+MND[d.getMonth()]+(dd>300?' '+d.getFullYear():''))+' om '+d.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'})}
 async function ensurePending(){if(S.pendingText!=null||!S.pendingHandle)return;const h=S.pendingHandle;let ok='granted';
@@ -1096,7 +1101,7 @@ async function stayUnlock(){const rec=await kvGet('stay');if(!stayOk(rec)){if(re
   finishUnlock({d:JSON.parse(td.decode(plain)),key:rec.key,salt:fromB64(env.salt),iter:env.iter},!!rec.weak,true);
   if(copy&&rec.dirty&&!S.handle){S.dirty=true;S.saveState='download';paintSave()}}
 async function refreshStay(auto){const b=$('#btn-stay');if(!b)return;const rec=await kvGet('stay'),ok=stayOk(rec);if(rec&&!(rec.until>Date.now()))kvDel('stay');
-  b.hidden=!ok;if(!ok||S.d)return;$('#btn-unlock').classList.remove('primary');
+  b.hidden=!ok;if(!ok||S.d)return;$('#btn-unlock').classList.remove('primary');$('#btn-bio').classList.remove('primary');
   let p='';if(auto&&S.pendingHandle&&S.pendingHandle.queryPermission)try{p=await S.pendingHandle.queryPermission({mode:'readwrite'});if(p!=='granted'&&await kijkCopy(S.pendingHandle))p='granted'}catch{}
   if(p==='granted'&&!S.d)b.click();else b.focus()}
 function finishUnlock(r,weak,viaStay){const kk=S.pendingKijk;
@@ -1106,6 +1111,48 @@ function finishUnlock(r,weak,viaStay){const kk=S.pendingKijk;
   stayArm(!!viaStay);
   enter()}
 async function unlock(pw){finishUnlock(await openData(S.pendingText,pw),pw.length<12)}
+let BIO=false;
+const bioOk=()=>!!(window.PublicKeyCredential&&navigator.credentials&&isSecureContext&&(location.protocol==='https:'||location.hostname==='localhost'));
+async function bioInit(){BIO=false;try{if(bioOk())BIO=!!(await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch{}return BIO}
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+async function bioWrapKey(prfOut){const km=await crypto.subtle.importKey('raw',prfOut,'HKDF',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:new Uint8Array(0),info:te.encode('huishoudboekje-biometrie-v1')},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function bioPrf(id,salt){
+  const as=await navigator.credentials.get({publicKey:{challenge:rnd(32),rpId:location.hostname,allowCredentials:[{type:'public-key',id}],userVerification:'required',timeout:60000,extensions:{prf:{eval:{first:salt}}}}});
+  const p=as&&as.getClientExtensionResults().prf;return p&&p.results&&p.results.first?new Uint8Array(p.results.first):null}
+async function bioEnable(pw){
+  const km=await crypto.subtle.importKey('raw',te.encode(pw),'PBKDF2',false,['deriveBits']);
+  const raw=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:S.salt,iterations:S.iter,hash:'SHA-256'},km,256));
+  try{
+    const pIv=rnd(12),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv:pIv},S.key,te.encode('proef')),k2=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+    try{await crypto.subtle.decrypt({name:'AES-GCM',iv:pIv},k2,ct)}catch{throw new Error('Dit wachtwoord klopt niet.')}
+    let uidB=await kvGet('bioUser');if(!uidB){uidB=rnd(16);await kvSet('bioUser',uidB)}
+    const prfSalt=rnd(32);
+    const cred=await navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{name:'Knip',id:location.hostname},
+      user:{id:uidB,name:'Knip',displayName:'Knip'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
+      authenticatorSelection:{authenticatorAttachment:'platform',residentKey:'preferred',userVerification:'required'},timeout:60000,extensions:{prf:{eval:{first:prfSalt}}}}});
+    const ext=cred.getClientExtensionResults().prf,first=ext&&ext.results&&ext.results.first;
+    if(!ext||(!ext.enabled&&!first))throw new Error('Deze passkey kan geen sleutel bewaren. Kies een andere plek voor de passkey of werk je browser bij.');
+    const id=new Uint8Array(cred.rawId);
+    const out=first?new Uint8Array(first):await bioPrf(id,prfSalt);
+    if(!out)throw new Error('Het apparaat gaf geen sleutel terug. Er is niets ingeschakeld.');
+    const iv=rnd(12),wrapped=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await bioWrapKey(out),raw));out.fill(0);
+    await kvSet('bio',{v:1,id,prfSalt,iv,wrapped,fileSalt:toB64(S.salt),iter:S.iter,weak:pw.length<12});
+    if(!(await kvGet('bio')))throw new Error('Deze browser kon de instelling niet bewaren.');
+  }finally{raw.fill(0)}}
+async function bioUnlock(){const rec=await kvGet('bio');if(!rec)throw new Error('De passkey is op dit apparaat niet ingeschakeld.');
+  await ensurePending();
+  let env;try{env=JSON.parse(S.pendingText)}catch{env=null}
+  if(!env||env.format!=='huishoudboekje-versleuteld')throw new Error('Dit is geen gegevensbestand van Knip.');
+  if(env.salt!==rec.fileSalt||env.iter!==rec.iter)throw new Error('Het wachtwoord van dit bestand is gewijzigd. Ontgrendel met je wachtwoord en schakel de passkey opnieuw in.');
+  let out;try{out=await bioPrf(rec.id,rec.prfSalt)}catch(e){throw new Error(e&&e.name==='NotAllowedError'?'Niet gelukt of geannuleerd. Probeer het opnieuw of gebruik je wachtwoord.':'De passkey werkt hier niet. Gebruik je wachtwoord.')}
+  if(!out)throw new Error('Het apparaat gaf geen sleutel terug. Gebruik je wachtwoord.');
+  let raw;try{raw=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:rec.iv},await bioWrapKey(out),rec.wrapped))}catch{throw new Error('Deze passkey hoort niet bij dit bestand. Gebruik je wachtwoord.')}finally{out.fill(0)}
+  let key,plain;try{key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt']);
+    plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:fromB64(env.iv)},key,fromB64(env.data))}catch{throw new Error('Het bestand opent niet met deze sleutel. Gebruik je wachtwoord.')}finally{raw.fill(0)}
+  finishUnlock({d:JSON.parse(td.decode(plain)),key,salt:fromB64(env.salt),iter:env.iter},!!rec.weak)}
+async function refreshBio(){const b=$('#btn-bio');if(!b)return;const rec=BIO?await kvGet('bio'):null;
+  b.hidden=!rec;$('#btn-unlock').classList.toggle('primary',!rec);if(rec&&!$('#lock-pw').hidden&&!$('#pw').value)b.focus()}
 const DEFCATS=()=>[['wonen','Wonen'],['verzekeringen','Verzekeringen'],['huishouden','Huishouden'],['financieel','Financieel'],['vervoer','Vervoer'],['abonnementen','Abonnementen']].map(([id,name])=>({id,name,type:'expense'})).concat([{id:'inkomsten',name:'Inkomsten',type:'income'}]);
 function normYear(y){y.items??=[];y.birthdays??=[];y.pot??=[];y.expected??=[];y.tx??=[];y.loose??=[];if(y.startBalance===undefined)y.startBalance=0;
   for(const it of y.items){it.amounts=MND.map((_,i)=>it.amounts?.[i]??null);it.paid=MND.map((_,i)=>!!it.paid?.[i]);
@@ -1130,6 +1177,7 @@ function normalize(d){
   d.birthdayCat??=(d.categories.find(c=>c.type==='expense')||{}).id;return d}
 let UNDO=[],LASTJ=null;
 function enter(){$('#lock').hidden=true;$('#app').hidden=false;
+  S.bioOn=false;if(BIO)kvGet('bio').then(r=>{S.bioOn=!!r&&!!S.salt&&r.fileSalt===toB64(S.salt)&&r.iter===S.iter;if(S.d&&S.view==='instellingen')render()});
   const ys=yearsAsc(),b=bmOf(todayStr());
   S.year=S.d.years[b.y]?b.y:ys[ys.length-1];
   S.month=monthNow(S.year);S.view='overzicht';S.period='jaar';S.imp=null;S.q='';UNDO=[];LASTJ=JSON.stringify(S.d);S.bk='';if(S.kijk)S.kijk.j=LASTJ;
@@ -1138,7 +1186,7 @@ function lockNow(){clearTimeout(saveTimer);clearTimeout(idleTimer);UNDO=[];LASTJ
   Object.assign(S,{d:null,key:null,salt:null,handle:null,pendingText:null,dirty:false,imp:null,potOpen:{},lastText:null,sessText:null,fromSess:false,stamp:null,conflict:null,force:false,saveAgain:false,kijk:null,pendingKijk:null});CACHE={};
   $('#main').innerHTML='';$('#app').hidden=true;$('#lock').hidden=false;showLock('lock-pick');offerLast()}
 function askPw(h){S.pendingText=null;S.pendingHandle=h;S.pendingStamp=null;S.pendingKijk=null;S.fileName=h.name;
-  $('#lock-file').textContent=h.name;$('#lock-err').textContent=S.lockMsg;S.lockMsg='';$('#pw').value='';showLock('lock-pw');$('#pw').focus();$('#btn-unlock').classList.add('primary');refreshStay(true)}
+  $('#lock-file').textContent=h.name;$('#lock-err').textContent=S.lockMsg;S.lockMsg='';$('#pw').value='';showLock('lock-pw');$('#pw').focus();refreshBio().then(()=>refreshStay(true))}
 async function offerLast(){const h=await kvGet('last');const b=$('#btn-last'),ok=!!(h&&h.name);if(!b)return;
   b.hidden=!ok;$('#lock-intro').hidden=ok;$('#btn-open').classList.toggle('primary',!ok);
   if(ok){b.textContent='Verder met '+h.name;b.onclick=()=>askPw(h);if(!S.d&&!$('#lock-pick').hidden)askPw(h);return}
@@ -1153,7 +1201,6 @@ async function bkRun(force){const dir=await kvGet('bkdir');S.bkDir=dir?dir.name:
     const all=[];for await(const n of dir.keys())if(BKRE.test(n))all.push(n);all.sort();for(const n of all.slice(0,-6))try{await dir.removeEntry(n)}catch{}
     await kvSet('bkmonth',ym);return 'ok'}catch{return 'fout'}}
 function bkCheck(){bkRun(false).then(s=>{S.bk=s;if(S.d&&(s==='vraag'||S.view==='instellingen'))render()})}
-function bkBanner(){return S.bk==='vraag'?`<div class="banner hint"><span>De reservekopie van deze maand is nog niet gemaakt.</span><button class="btn small" data-a="bknow">Nu maken</button></div>`:''}
 const grip=(kind,id,name)=>`<span class="grip" data-grip="${kind}" data-id="${esc(id)}" data-fk="gr|${esc(id)}" tabindex="0" role="button" title="Sleep om de volgorde te wijzigen" aria-label="Volgorde van ${esc(name)} wijzigen: sleep, of gebruik de pijltjestoetsen"><svg viewBox="0 0 8 14" width="8" height="14" aria-hidden="true"><circle cx="2" cy="2" r="1.4"/><circle cx="6" cy="2" r="1.4"/><circle cx="2" cy="7" r="1.4"/><circle cx="6" cy="7" r="1.4"/><circle cx="2" cy="12" r="1.4"/><circle cx="6" cy="12" r="1.4"/></svg></span>`;
 let DRAG=null,NOCLICK=0;
 function gripSet(g){const kind=g.dataset.grip,acc=kind==='acc',pot=kind==='pot'||kind==='cat'||kind==='ov',jc=kind==='jcat',el=g.closest(acc?'.acc':pot?'[data-blk]':'tr');
@@ -1308,7 +1355,7 @@ function render(){if(!S.d)return;CACHE={};renderNav();
       <span class="bbtns"><button class="btn small primary" data-a="cfload">Nieuwste versie laden</button><button class="btn small" data-a="cfkeep">Mijn versie opslaan</button></span></div>`:'')+(S.weak?`<div class="banner">Je wachtwoord is korter dan 12 tekens en daardoor makkelijk te raden.<button class="btn small" data-a="nav" data-v="instellingen">Wachtwoord wijzigen</button></div>`:'')+
     (S.flash?`<div class="flash" role="status">${esc(S.flash)}</div>`:'');S.flash=S.warn='';
   const body={overzicht:vOverzicht,maand:vMaand,jaar:vJaar,potjes:vPotjes,spaar:vSpaar,cc:vCc,tx:vTx,vast:vVast,watals:vWatAls,instellingen:vInst,import:vImport}[S.view]();
-  const extra=(S.view==='overzicht'?bkBanner():'')+(['overzicht','potjes','spaar'].includes(S.view)?shortBanner():'')+(S.view==='potjes'?emptyHint():'');
+  const extra=(['potjes','spaar'].includes(S.view)?shortBanner():'')+(S.view==='potjes'?emptyHint():'');
   $('#main').innerHTML=banner+extra+body+`<div class="mobile-foot"><span class="savestate">${saveHtml()}</span><button class="btn small" data-a="undo" ${UNDO.length?'':'disabled'}>Ongedaan maken</button><button class="btn small" data-a="import" data-t="bank">Afschrift importeren</button><button class="btn small" data-a="lock">Vergrendelen</button></div>`;
   drawCharts()}
 function vOverzicht(){const T=allTot(),yd=YD(),bal=hasBal();
@@ -1346,7 +1393,9 @@ function vOverzicht(){const T=allTot(),yd=YD(),bal=hasBal();
     if(w2&&(A2.length>A.length||!w||w2.v>w.v+0.004))t+=w?(w2.v>w.v+0.004?` Zonder de onzekere inkomsten is het grootste tekort ${fe(w2.v)}, eind ${MAAND[w2.m]}.`:` Zonder de onzekere inkomsten kom je in ${A2.length} maanden onder je grens.`):`Komen de onzekere inkomsten niet binnen, dan kom je ${A2.length===1?`eind ${MAAND[w2.m]} ${fe(w2.v)}`:`in ${A2.length} maanden`} onder je grens van ${fe0(lim)}${A2.length>1?`; het grootste tekort is dan ${fe(w2.v)}, eind ${MAAND[w2.m]}`:''}.`;
     const g=A[0]||A2[0],gb=g?`<button class="mini" data-a="gomonth" data-m="${g.m}">Bekijk ${MAAND[g.m]}</button>`:'';if(t){if(live)LO.push([t,gb,'waarschuwing']);else lowNote=`<div class="lownote" role="note"><p>${t}</p>${gb}</div>`}}
   if(live&&bc&&bcDays>35)LO.push(['Je saldo is ruim een maand niet met je bank vergeleken.','<button class="mini" data-a="setbal">Saldo aanpassen</button>','munten']);
-  const letop=LO.length?`<section class="letop" role="note" aria-label="Let op"><h2>Let op</h2>${LO.map(([t,b,k])=>`<div class="li">${pic(k,'sm')}<p>${t}</p>${b}</div>`).join('')}</section>`:'';
+  const ps=potShort();if(ps)LO.push([`Op ${esc(ps.a.name)} staat in ${MAAND[ps.m]} ${esc(S.year)} ${fe(ps.short)} te weinig${ps.names.length?' voor '+esc(ps.names.join(' en ')):''}. Leg meer in of verschuif een uitgave.`,'<button class="mini" data-a="nav" data-v="potjes">Potjes bekijken</button>','waarschuwing']);
+  if(S.bk==='vraag')LO.push(['De reservekopie van deze maand is nog niet gemaakt.','<button class="mini" data-a="bknow">Nu maken</button>','map']);
+  const lo=UI.loopen,letop=LO.length?`<section class="letop${lo?'':' shut'}" role="note" aria-label="Meldingen"><h2><button class="gtog" data-a="lotog" data-fk="lo" aria-expanded="${lo}">${CHEV}Je hebt ${LO.length} ${LO.length===1?'melding':'meldingen'}</button></h2>${lo?LO.map(([t,b,k])=>`<div class="li">${pic(k,'sm')}<p>${t}</p>${b}</div>`).join(''):''}</section>`:'';
   let liveHero='';
   if(live){const eT=T[cm],endD=bmEnd(S.year,cm),py=String(+S.year-1),PT=S.d.years[py]?allTot(py):null,pmo=PT?PT.reduce((k,x,i)=>x.openE+x.openI>0.004?i:k,11):11;
     const early=T.slice(0,cm).reduce((a,x)=>({e:a.e+x.openE,i:a.i+x.openI}),{e:0,i:0}),LM=lines(cm),nOp=k=>{const n=LM.filter(l=>isInc(l.cat)===k&&l.amount-l.done>0.004).length;return `<small>${n} ${n===1?'post':'posten'}</small>`};
@@ -1763,11 +1812,13 @@ function vInst(){const ys=yearsAsc(),next=String(+ys[ys.length-1]+1),by=balY();
   </div><div class="pgs">
   ${grp('contrast','Uiterlijk',vLook()+`<div class="setr kbr"><div><div class="stt">Sneltoetsen</div><p>Voor wie Knip met een toetsenbord gebruikt.</p></div><div class="stc skeys"><span><kbd>←</kbd> <kbd>→</kbd> vorige en volgende maand</span><span><kbd>/</kbd> zoeken</span><span><kbd>Ctrl</kbd> of <kbd>⌘</kbd> met <kbd>Z</kbd> ongedaan maken</span></div></div>`)}
   ${grp('schild','Beveiliging',row('Ingelogd blijven','Kies hoe lang Knip op dit apparaat open blijft. De keuze geldt alleen voor dit apparaat.',fld('Vergrendelen',`<select data-a="stay">${[['','Na 15 minuten niets doen'],['1u','Na 1 uur niets doen'],['8u','Na 8 uur niets doen'],['7d','Niet: 7 dagen ingelogd blijven, ook na het sluiten van de pagina'],['30d','Niet: 30 dagen ingelogd blijven, ook na het sluiten van de pagina']].map(([v,l])=>`<option value="${v}" ${UI.stay===v?'selected':''}>${l}</option>`).join('')}</select>`),
-      `<p class="fine pwide">${stayDays()?`Je blijft ${stayDays()} dagen ingelogd vanaf de laatste keer dat je je wachtwoord gebruikte. Iedereen die deze browser op dit apparaat gebruikt, kan in die tijd je cijfers openen. Met de knop Vergrendelen log je meteen uit.`:'Herlaadt de pagina binnen die tijd, of zet je browser het tabblad even in slaap, dan blijf je ingelogd. Sluit je het tabblad, dan log je opnieuw in. Bij 7 of 30 dagen bewaart deze browser de sleutel langer op dit apparaat; kies dat alleen op een apparaat van jezelf. De sleutel wordt nergens naartoe gestuurd.'}</p>`)+
+      `<p class="fine pwide">${stayDays()?`Je blijft ${stayDays()} dagen ingelogd vanaf de laatste keer dat je je wachtwoord of passkey gebruikte. Iedereen die deze browser op dit apparaat gebruikt, kan in die tijd je cijfers openen. Met de knop Vergrendelen log je meteen uit.`:'Herlaadt de pagina binnen die tijd, of zet je browser het tabblad even in slaap, dan blijf je ingelogd. Sluit je het tabblad, dan log je opnieuw in. Bij 7 of 30 dagen bewaart deze browser de sleutel langer op dit apparaat; kies dat alleen op een apparaat van jezelf. De sleutel wordt nergens naartoe gestuurd.'}</p>`)+
+    (BIO?(S.bioOn?row('Passkey','Op dit apparaat open je Knip met je passkey. Je wachtwoord blijft werken.',`<button class="btn" data-a="biooff">Uitschakelen op dit apparaat</button>`)
+      :row('Passkey','Open Knip op dit apparaat met een passkey in plaats van je wachtwoord. Je telefoon of wachtwoordbeheerder vraagt daarbij zelf om je vingerafdruk, gezicht of pincode. Je wachtwoord blijft werken. Vul het hier één keer in.',`<form data-form="bio" class="sform" autocomplete="off">${fld('Wachtwoord',`<input type="password" name="pw" required autocomplete="off">`)}<div class="err" id="bio-msg" role="status"></div><button class="btn primary" type="submit">Inschakelen op dit apparaat</button></form>`)):'')+
     row('Wachtwoord wijzigen','Kies een zin van vier of vijf woorden. Vergeet je hem, dan zijn je gegevens niet meer te openen.',`<form data-form="pw" class="sform" autocomplete="off">${fld('Nieuw wachtwoord (minimaal 12 tekens)',`<input type="password" name="a" minlength="12" required autocomplete="new-password">`)}${fld('Herhaal',`<input type="password" name="b" required autocomplete="new-password">`)}<div class="err" id="pw-msg" role="status"></div><button class="btn primary" type="submit">Wachtwoord wijzigen</button></form>`)+
     row('Nu vergrendelen','Sluit Knip op dit apparaat. Daarna heb je je wachtwoord weer nodig.',`<button class="btn" data-a="lock">Vergrendelen</button>`))}
   ${grp('map','Bestand en reservekopie',row('Gegevensbestand',`${esc(S.fileName||'Nog geen bestand')}. ${S.handle?'Wijzigingen worden automatisch in dit bestand opgeslagen.':S.kijk?'Je kijkt nu naar een kopie. Na Bijwerken worden wijzigingen weer automatisch in dit bestand opgeslagen.':'Deze browser kan niet rechtstreeks opslaan. Download het bestand na wijzigingen.'}`,`<button class="btn" data-a="download">Versleutelde kopie downloaden</button>`)+
-    (hasFS?row('Kijkmodus',kijkOn()?'Staat aan op dit apparaat. Knip bewaart hier een versleutelde kopie van je gegevens en opent daarmee meteen, zonder dat Chrome eerst om toestemming vraagt. Je ziet dan de cijfers van de laatste keer dat dit apparaat het bestand las. Met de knop Bijwerken haal je de nieuwste op en kun je weer wijzigen.':'Handig op een telefoon, waar Chrome bij elke start opnieuw om toestemming vraagt. Knip bewaart dan een versleutelde kopie van je gegevens op dit apparaat en opent daarmee meteen. Je ziet de cijfers van de laatste keer; met de knop Bijwerken haal je de nieuwste op.',`<button class="btn" data-a="kijkset">${kijkOn()?'Uitzetten':'Aanzetten'} op dit apparaat</button>`):'')+
+    (hasFS?row('Kijkmodus',kijkOn()?'Staat aan op dit apparaat. Knip bewaart hier een versleutelde kopie van je gegevens en opent daarmee meteen, zonder dat Chrome eerst om toestemming vraagt. Je ziet dan de cijfers van de laatste keer dat dit apparaat het bestand las. Met de knop Bijwerken haal je de nieuwste op en kun je weer wijzigen. '+(a=>a?'De kopie op dit apparaat is van '+kijkWhen(a)+'.':'Er staat nog geen kopie op dit apparaat.')(S.kijk?S.kijk.at:S.copyAt):'Handig op een telefoon, waar Chrome bij elke start opnieuw om toestemming vraagt. Knip bewaart dan een versleutelde kopie van je gegevens op dit apparaat en opent daarmee meteen. Je ziet de cijfers van de laatste keer; met de knop Bijwerken haal je de nieuwste op.',`<button class="btn" data-a="kijkset">${kijkOn()?'Uitzetten':'Aanzetten'} op dit apparaat</button>`):'')+
     (!('showDirectoryPicker' in window)?row('Reservekopie per maand','Deze browser kan niet zelf een kopie in een map zetten. Gebruik de knop Versleutelde kopie downloaden.','')
       :S.bkDir?row('Reservekopie per maand',`Staat aan op dit apparaat. Elke maand komt er in de map ${esc(S.bkDir)} een bestand bij met een naam als knip-reservekopie-2027-01.hbk. De laatste zes blijven bewaard. Een kopie open je met het wachtwoord van dat moment.`,`<button class="btn" data-a="bknow">Nu een kopie maken</button><button class="btn" data-a="bkoff">Uitzetten op dit apparaat</button>`)
       :row('Reservekopie per maand',`Knip kan elke maand vanzelf een kopie van je gegevens bewaren, zodat je ook een fout kunt terughalen die je pas later ontdekt. Kies één keer de map, bijvoorbeeld de map waar ${esc(S.fileName||'knip.hbk')} in staat.`,`<button class="btn" data-a="bkpick">Map kiezen</button>`))+
@@ -2109,7 +2160,7 @@ document.addEventListener('click',async e=>{if(e.target.closest('[data-grip]')||
       await kvSet('bkdir',dir);await kvDel('bkmonth');S.bk=await bkRun(true);S.flash=S.bk==='ok'?`De eerste reservekopie staat in de map ${dir.name}.`:'De map is gekozen, maar het maken van de kopie is niet gelukt.';render();break}
     case 'bknow':S.bk=await bkRun(true);S.flash=S.bk==='ok'?'De reservekopie van deze maand is gemaakt.':'Het maken van de reservekopie is niet gelukt. Kies de map opnieuw bij Instellingen.';render();break;
     case 'kijkup':await kijkLive(false);break;
-    case 'kijkset':{const on=!kijkOn();uiSet({kijk:on});if(on)copyPut(S.lastText);else await kvDel('copy');S.flash=on?'De kijkmodus staat aan op dit apparaat.':'De kijkmodus staat uit op dit apparaat. De kopie is gewist.';render();break}
+    case 'kijkset':{const on=!kijkOn();uiSet({kijk:on});if(on)await copyPut(S.lastText);else{await kvDel('copy');S.copyAt=0}S.flash=on?'De kijkmodus staat aan op dit apparaat.':'De kijkmodus staat uit op dit apparaat. De kopie is gewist.';render();break}
     case 'bkoff':await kvDel('bkdir');await kvDel('bkmonth');S.bk='uit';S.bkDir='';render();break;
     case 'goyear':S.year=el.dataset.y;S.month=monthNow(S.year);S.openCat=S.openLine=null;render();scrollTo(0,0);break;
     case 'print':{const r=document.documentElement,t=r.dataset.theme;r.dataset.theme='light';addEventListener('afterprint',()=>{r.dataset.theme=t},{once:true});print();break}
@@ -2121,6 +2172,7 @@ document.addEventListener('click',async e=>{if(e.target.closest('[data-grip]')||
     case 'filter':S.filter=el.dataset.v;render();break;
     case 'slim':uiSet({slim:!UI.slim});render();break;
     case 'msort':uiSet({msort:UI.msort==='dag'?'':'dag'});S.openLine=null;render();break;
+    case 'lotog':uiSet({loopen:!UI.loopen});scheduleRender();break;
     case 'ovblk':{const k=el.dataset.k,s=new Set(UI.ovshut);if(!s.delete(k))s.add(k);uiSet({ovshut:OVBLK.filter(x=>s.has(x))});scheduleRender();break}
     case 'blkall':{const key=el.dataset.k==='ovshut'?'ovshut':'mshut',ids=[...document.querySelectorAll('#main [data-blk]')].map(x=>x.dataset.blk),s=new Set(UI[key]),all=ids.every(x=>s.has(x));
       for(const x of ids)all?s.delete(x):s.add(x);uiSet({[key]:[...s]});scheduleRender();break}
@@ -2144,6 +2196,7 @@ document.addEventListener('click',async e=>{if(e.target.closest('[data-grip]')||
       const r=shiftRest(f.dataset.id,+el.dataset.m,got);if(r.err){alert(r.err);break}
       $('#dlg').close();S.flash=r.ok;changed();break}
     case 'closedlg':$('#dlg').close();break;
+    case 'biooff':if(confirm('De passkey uitschakelen op dit apparaat?')){await kvDel('bio');S.bioOn=false;S.flash='Uitgeschakeld op dit apparaat. De passkey zelf verwijder je in de wachtwoordbeheerder van je apparaat.';render();refreshBio()}break;
     case 'cfload':{if(S.dirty&&!confirm('Wat je hier hebt gewijzigd sinds de laatste keer opslaan gaat verloren. Doorgaan?'))break;
       let c=null;try{c=await diskChange()}catch{}c=c||S.conflict;
       if(c&&await loadDisk(c)){S.flash='Je ziet nu de nieuwste versie van het bestand.';render()}break}
@@ -2301,6 +2354,10 @@ document.addEventListener('submit',async e=>{const f=e.target,kind=f.dataset.for
     const b=kind==='cctx'?{y:d.slice(0,4)}:bmOf(d),y=b.y;if(!S.d.years[y]){alert(`Het jaar ${y} staat niet in het boekje.`);return}
     const t={id:uid(),d,n,a:kind==='cctx'?-Math.abs(a):a,src:kind==='cctx'?'cc':f.dataset.id,memo:''};if(kind==='cctx')t.cat=fd.get('cat')||null;else t.m=b.m;
     S.d.years[y].tx.push(t);changed()}
+  if(kind==='bio'){const btn=f.querySelector('button[type=submit]');$('#bio-msg').textContent='Volg de vraag van je apparaat…';btn.disabled=true;
+    try{await bioEnable(f.pw.value);S.bioOn=true;S.flash='De passkey is ingeschakeld op dit apparaat.';render()}
+    catch(err){btn.disabled=false;const m=$('#bio-msg');if(m)m.textContent=err&&err.name==='NotAllowedError'?'Niet gelukt of geannuleerd. Probeer het opnieuw.':err instanceof DOMException?`Inschakelen is mislukt (${err.name}).`:(err.message||'Inschakelen is mislukt.')}
+    return}
   if(kind==='pw'){const a=f.a.value,b=f.b.value,msg=$('#pw-msg');if(S.kijk){msg.textContent='Je kijkt naar een kopie. Tik eerst op Bijwerken en wijzig daarna het wachtwoord.';return}
     if(a.length<12){msg.textContent='Gebruik minimaal 12 tekens.';return}if(a!==b){msg.textContent='De twee wachtwoorden zijn niet gelijk.';return}
     msg.textContent='Bezig…';
@@ -2308,8 +2365,8 @@ document.addEventListener('submit',async e=>{const f=e.target,kind=f.dataset.for
     if(S.conflict){render();const m1=$('#pw-msg');if(m1)m1.textContent='Het bestand is op een andere plek gewijzigd. Laad eerst de nieuwste versie en wijzig dan het wachtwoord.';return}
     S.salt=crypto.getRandomValues(new Uint8Array(16));S.iter=ITER;S.key=await deriveKey(a,S.salt,S.iter);S.weak=false;S.dirty=true;await save();stayArm();
     render();const m2=$('#pw-msg');if(m2){if(S.handle&&S.dirty){m2.textContent='Het wachtwoord is gewijzigd, maar opslaan is niet gelukt.';return}
-      const m3=$('#pw-msg')||m2;
-      m3.style.color='var(--pos)';m3.textContent=(S.handle?'Wachtwoord gewijzigd en bestand opnieuw versleuteld.':'Wachtwoord gewijzigd. Download het bestand om het te bewaren.')}}});
+      const hadBio=S.bioOn;if(BIO){await kvDel('bio');S.bioOn=false;if(hadBio)render()}const m3=$('#pw-msg')||m2;
+      m3.style.color='var(--pos)';m3.textContent=(S.handle?'Wachtwoord gewijzigd en bestand opnieuw versleuteld.':'Wachtwoord gewijzigd. Download het bestand om het te bewaren.')+(hadBio?' Schakel de passkey opnieuw in.':'')}}});
 function exportCsv(){if(!confirm('Deze kopie is niet versleuteld. Iedereen die het bestand opent kan je cijfers lezen. Doorgaan?'))return;
   const q=s=>'"'+String(s).replace(/"/g,'""')+'"',rows=[['Categorie','Post',...MND,'Totaal','Notitie'].join(';')];
   for(const c of cats())for(const it of YD().items.filter(i=>i.cat===c.id))rows.push([q(c.name),q(it.name),...effs(it).map(a=>a==null?'':String(a).replace('.',',')),String(r2(sum(effs(it)))).replace('.',','),q(it.note||'')].join(';'));
@@ -2329,6 +2386,9 @@ $('#lock-pw').onsubmit=async e=>{e.preventDefault();const b=$('#btn-unlock');b.d
 $('#btn-stay').onclick=async()=>{const b=$('#btn-stay');b.disabled=true;$('#lock-err').textContent='';
   try{await stayUnlock()}catch(err){$('#lock-err').textContent=err.message||'Openen is mislukt.'}
   b.disabled=false};
+$('#btn-bio').onclick=async()=>{const b=$('#btn-bio');b.disabled=true;$('#lock-err').textContent='';
+  try{await bioUnlock();$('#pw').value=''}catch(err){$('#lock-err').textContent=err.message||'Openen is mislukt.'}
+  b.disabled=false};
 $('#btn-back').onclick=()=>showLock('lock-pick');$('#btn-back2').onclick=()=>showLock('lock-pick');
 $('#btn-new').onclick=()=>{showLock('lock-new');$('#npw1').focus()};
 $('#lock-new').onsubmit=async e=>{e.preventDefault();const a=$('#npw1').value,b=$('#npw2').value,err=$('#new-err');
@@ -2340,7 +2400,7 @@ $('#lock-new').onsubmit=async e=>{e.preventDefault();const a=$('#npw1').value,b=
     salt,iter:ITER,key:await deriveKey(a,salt,ITER),handle:h,fileName:h?h.name:'knip.hbk',weak:false,dirty:true});
   $('#npw1').value=$('#npw2').value='';if(h)kvSet('last',h);enter();await save()};
 if(!window.isSecureContext||!crypto.subtle){$('#lock-pick').innerHTML='<div class="err">Deze browser ondersteunt de versleuteling niet. Open de app in Chrome of Edge.</div>'}
-kvDel('bio');kvDel('bioUser');offerLast();
+bioInit().then(()=>{refreshBio();offerLast()});
 if(location.protocol==='https:'||location.hostname==='localhost'){for(const [rel,href] of [['manifest','manifest.webmanifest'],['icon','icon-192.png'],['apple-touch-icon','icon-192.png']]){const l=document.createElement('link');l.rel=rel;l.href=href;document.head.appendChild(l)}
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}
 </script>
